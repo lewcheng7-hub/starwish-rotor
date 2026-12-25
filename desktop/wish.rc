@@ -1,0 +1,32 @@
+#pragma code_page(65001)
+1 ICON "wish.ico"
+1 24 "wish.manifest"
+101 RCDATA "StarWish.html"
+102 RCDATA "wv/build/native/x64/WebView2Loader.dll"
+103 RCDATA "Credits.txt"
+1 VERSIONINFO
+ FILEVERSION 2,2,0,0
+ PRODUCTVERSION 2,2,0,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "080404B0"
+  BEGIN
+   VALUE "FileDescription", "星愿手记 · 轮盘篇\0"
+   VALUE "FileVersion", "2.2.0.0\0"
+   VALUE "InternalName", "StarWish\0"
+   VALUE "OriginalFilename", "StarWish.exe\0"
+   VALUE "ProductName", "星愿手记\0"
+   VALUE "ProductVersion", "2.2.0.0\0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x804,1200
+ END
+END
