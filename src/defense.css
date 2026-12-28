@@ -1,0 +1,81 @@
+.atWar #app,#defense[hidden],#defense [hidden]{display:none}
+#defense{--cream:#fff0ce;--rim:#492f2a;--muted:#865e42;--pine:#164c43;
+ height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,24vw,365px);grid-template-rows:55px minmax(0,1fr);gap:10px;padding:10px;
+ background:repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 40px),linear-gradient(125deg,#17473d,#132d30);
+ font:14px/1.45 var(--sans);color:var(--rim);user-select:none;font-variant-numeric:tabular-nums}
+#defense button{background:#fee2a7;color:#502e26;border:2px solid #673d2f;border-radius:7px;min-height:33px;padding:4px 10px;box-shadow:inset 0 2px #fff6d699,0 2px #482c2659;font-weight:bold}
+#defense button:hover:enabled{filter:brightness(1.09);border-color:#d89137}
+#defense .jade,#defense button.chosen{background:linear-gradient(#278572,#176055);color:#fff8d8;border-color:#13473f}
+.wTop,.wMap,.wSide,#wSheet{border:3px solid #432f29;border-radius:10px;box-shadow:0 3px #0f272b99,inset 0 0 0 2px #ecac58,inset 0 0 0 4px #99512c}
+.wTop,.wRow,.wFoot{display:flex;align-items:center;gap:7px}
+.wTop{grid-column:1/-1;background:linear-gradient(#975d35,#78402c);color:#ffefbf;padding:6px 13px;white-space:nowrap}
+.wTop>b{font-size:20px;letter-spacing:1px;text-shadow:0 2px #563321}.wTop i{color:#e1ad71;font-weight:400}
+.wTop>div{flex:1}.wTop span{margin-left:10px}.wTop #wRound{border-radius:5px;background:#532e25;padding:4px 13px;color:#ffdc85;font-weight:bold}
+.wMap{position:relative;overflow:hidden;background:#8dd4e2}
+.wMap>canvas{position:absolute;width:100%;height:100%;inset:0}
+#wHud{cursor:crosshair;touch-action:none}
+.wMap>div{position:absolute;pointer-events:none;color:white;border-radius:8px;background:#142f32dc;padding:6px 14px;font-weight:bold}
+.wMap .wLegend{font-size:13px;bottom:9px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff2cf}
+#wCombo{top:14px;left:14px;background:linear-gradient(108deg,#352942db,#35294277);color:#ffe3a2;line-height:1.1;transform:skew(-7deg);padding:10px 18px;box-shadow:inset 4px 0 #ffbd4a}
+#wCombo b{font-size:clamp(26px,3.1vw,48px);color:#ffde6c;text-shadow:0 3px #ad462f}
+#wCombo small{display:block;font-size:15px;margin-top:5px}
+#wBoss,#wPaused{left:50%;transform:translateX(-50%);white-space:nowrap}
+#wBoss{background:#822e46;top:9px}#wPaused{top:30%;font-size:19px}
+.wSide,#wSheet{background:var(--cream)}
+.wSide{padding:17px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#wGoal,#wTeam,#wActions{display:grid;gap:9px}
+#wTeam{border-top:2px solid #d8b380;padding-top:12px}
+#wActions{margin-top:auto}
+.wRow{justify-content:space-between}.wRow>b{font-size:16px}.wRow>strong{color:#177660}
+#defense p,#defense .wInfo{color:#785137;font-size:13px}
+.wThree,.wBag,.wRoster,.wStrip{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#defense .wThree button,#defense #wTeam .wRow button{padding:4px 6px;font-size:13px}
+#wTeam>.wRow b{margin-right:auto}
+#defense .wHero,#defense .wMember{text-align:left;justify-content:flex-start;gap:10px;background-color:#fff8e1;border-color:#c29762;min-width:0;padding:9px}
+#defense button.chosen.wHero,#defense button.chosen.wMember{border-color:#0e5146;background:linear-gradient(125deg,#2e907a,#166153)}
+.wHero>div,.wMember>div{flex:1;min-width:0}
+.wHero b,.wMember b{max-width:70%;overflow:hidden;text-overflow:ellipsis}
+.wHero span,.wHero small,.wMember small{font-weight:normal;font-size:12px}
+.wPic{display:grid;place-items:center;border-radius:7px;background:#ffdb92;box-shadow:0 0 0 2px #653f32;width:clamp(37px,3.8vw,56px);aspect-ratio:1;overflow:hidden;flex:none}
+.wPic canvas{width:100%;height:100%;image-rendering:pixelated}
+.wLife{margin:5px 0;height:6px;border-radius:5px;background:#412f32;overflow:hidden}
+.wLife i{display:block;height:100%;background:#66df90}
+.wDots{display:flex;gap:4px}.wDots i{width:12px;height:12px;border:1px solid #4e4439;border-radius:3px;background:#96785a}
+#defense .wUlt{position:relative;overflow:hidden;color:#fff5c5;background:#403348;min-height:40px;opacity:1}
+.wUlt i{position:absolute;inset:0;background:linear-gradient(90deg,#90434d,#dd8132)}.wUlt b{position:relative;text-shadow:0 2px #482928}
+#defense .wUlt:not(:disabled){border-color:#ffbf38;box-shadow:0 0 12px #ffa824}
+#defense [data-war=wave]{min-height:46px;font-size:17px}
+#wCover{position:fixed;inset:0;background:#0e2128a6;display:grid;place-items:center;padding:10px;z-index:3}
+#wSheet{width:min(815px,96vw);padding:22px 25px;max-height:95dvh;overflow:auto}
+.wHeadline{color:#22584d;font-weight:900;font-size:21px;letter-spacing:.6px}
+#wSheet>p{margin:6px 0 13px}.wFoot{justify-content:flex-end;margin-top:16px;border-top:1px solid #c8a16a;padding-top:12px}
+.wFoot button{min-width:100px}.wMember{white-space:normal;text-align:left}
+.wRoster{grid-template-columns:repeat(2,minmax(0,1fr))}
+#defense .wMember{white-space:normal}
+.wHelp p{margin:4px 0 12px;line-height:1.75}
+.wResults .wRow{background:#ffdfab;padding:8px 15px;margin:4px 0;border-radius:6px}
+.wResults b{margin-right:auto}
+.wStrip{grid-template-columns:1fr 1fr 1fr 1fr;margin-bottom:7px}
+.wBag{grid-template-columns:repeat(6,minmax(0,1fr));background:#d6af78;padding:10px;border-radius:8px}
+#defense .wSlot{padding:2px;min-height:32px;font-size:13px;border-color:#926039;background-color:#f9e7c6}
+#defense .q0{background-color:#fffdfa}#defense .q1{background-color:#9ce6ae}#defense .q2{background-color:#96d9ff}#defense .q3{background-color:#dcb8ff}#defense .q4{background-color:#ffc149}
+#defense .picked{outline:3px solid #108775;outline-offset:0}
+.wInfo{min-height:42px;display:grid;align-items:center;margin-bottom:4px}
+.wInfo span{margin-right:auto}
+#defense .wThree .wOption{display:flex;flex-direction:column;white-space:normal;margin-top:10px;gap:5px;min-height:95px;padding:9px}
+.wOption b{font-size:16px}.wOption small{font-weight:400;font-size:13px}
+@media(max-height:735px),(max-width:950px){
+ #defense{grid-template-rows:47px minmax(0,1fr);padding:5px;gap:5px;font-size:13px}
+ .wTop{gap:5px;padding:4px 9px}.wTop>b{font-size:16px}.wTop span{margin-left:3px}
+ #defense button{padding:3px 7px;min-height:29px}.wSide{padding:10px;gap:6px}
+ #defense .wHero{padding:4px 7px}.wLife{margin:3px 0}
+ #wTeam,#wGoal,#wActions{gap:5px}#wTeam{padding-top:6px}
+ #defense [data-war=wave],#defense .wUlt{min-height:33px}
+ .wMap .wLegend{font-size:11px;padding:4px 8px}
+ #wSheet{padding:13px 17px}.wFoot{margin-top:8px;padding-top:8px}
+ #defense .wSlot{font-size:12px}.wBag{gap:4px;padding:6px}
+}
+@media(max-width:830px){.wTop #wFoes{display:none}.townBar .vStatus,.townBar .animate{display:none}.wTop #wRound{padding:4px}.wMap .wLegend{white-space:normal;width:max-content;max-width:96%}}
+@media(max-height:550px){#wTeam .wPic{width:32px}#defense .wHero{padding:2px 5px}.wHero .wRow>b{font-size:13px}#wGoal,#wTeam,#wActions{gap:3px}.wSide{gap:4px}#wTeam{padding-top:3px}.wHero .wLife{height:4px}}
+#wClear{top:35%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:20px;border:2px solid #f9c573;padding:13px 21px;color:#ffedac;box-shadow:0 4px 20px #1a2a3488}
+#defense:has(#wClear:not([hidden])){pointer-events:none}

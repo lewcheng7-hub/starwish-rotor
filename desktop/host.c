@@ -19,7 +19,7 @@
 #else
 #define SINGLETON L"Local\\AstralWish_Rotor_v2"
 #define PREP_ERROR L"无法在本地应用数据目录中准备文件。请检查可用空间和写入权限。"
-#define TITLE L"星愿手记  ·  溪谷山庄 2.5    |    F11 全屏"
+#define TITLE L"星愿手记  ·  溪谷山庄 2.6    |    F11 全屏"
 #define CLASSNAME L"AstralWishRotorV2"
 #define HOST L"rotor.astralwish.example"
 #endif

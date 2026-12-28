@@ -166,7 +166,7 @@ function tickUI(){
  updateRunner()
 }
 function updateRunner(){
- if(!displayMill||Trial.visible())return;
+ if(!displayMill||Trial.visible()||War.visible())return;
  const fill=$('.season i');
  if(fill)fill.style.width=100*phase/millPeriod+'%';
  Valley.frame(performance.now(),active)
@@ -249,7 +249,7 @@ function startWheel(){
   if(now-writeAt>=1000){save();writeAt=now}
   tickUI()
  },150);
- function frame(t){if(displayMill&&!Trial.visible()&&active&&t-lastFrame>25){updateRunner();lastFrame=t}requestAnimationFrame(frame)}
+ function frame(t){if(displayMill&&!Trial.visible()&&!War.visible()&&active&&t-lastFrame>25){updateRunner();lastFrame=t}requestAnimationFrame(frame)}
  requestAnimationFrame(frame)
 }
 
@@ -338,6 +338,7 @@ function eventOp(op){
  const [id,arg]=op.split(':');
  if(['run','expand','keysUp','buySlot','slot','fit','unfit','wheel','pool','guide','trace','fuse','craft','forceCraft','allCraft','auto'].includes(id))return wheelOp(id,+arg);
  switch(id) {
+  case 'siege':War.open();break;
   case 'field':Trial.open();break;
   case 'fieldExit':Trial.exit();break;
   case 'cam':Trial.camera(arg);break;

@@ -1,4 +1,4 @@
-﻿星愿手记 · 溪谷山庄  2.5
+﻿星愿手记 · 溪谷山庄  2.6
 F11  切换全屏 / 窗口
 本机存档  %LOCALAPPDATA%\AstralWishRotor\Profile
 
