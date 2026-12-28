@@ -23,7 +23,7 @@ assert lib.FILE_HEADER.Machine==0x8664
 assert b'CreateCoreWebView2EnvironmentWithOptions' in {r.name for r in lib.DIRECTORY_ENTRY_EXPORT.symbols}
 assert b'GetDpiForSystem' in {r.name for dll in p.DIRECTORY_ENTRY_IMPORT for r in dll.imports}
 assert '"v":1,"tab"' not in html
-Path('verified.html').write_bytes(resources[10,101])
+assert 'wishWell' in html and 'window.open(' not in html and 'offlineFile(' not in html
 print('PE32+ x64 GUI, profile manifest, version, 7-icon set, x64 loader & HTML all verified')
 print('sha256 exe',hashlib.sha256(Path("StarWish.exe").read_bytes()).hexdigest())
-print('embedded HTML equals standalone file:', len(resources[10,101]))
+print('verified embedded UI bytes:', len(resources[10,101]))

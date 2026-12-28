@@ -53,7 +53,7 @@ function render(){
  const pic=photos.get('bg-'+t),sky=$('.sky');
  sky.style.backgroundImage=pic?'url("'+pic+'")':'';
  sky.classList.toggle('custom',!!pic); $('#app').classList.toggle('wedding',t==='a'&&!storedPictures.has('bg-a'));
- html('#tabs',['角色祈愿','好友图鉴','祈愿记录',ico('path')+'溪谷山庄'].map((n,i)=>`<button data-op="${['pool','album','history','wheel'][i]}" aria-pressed="${i===0}">${n}</button>`).join(''));
+ html('#tabs',[ico('back')+'返回山庄','角色祈愿','好友图鉴','祈愿记录'].map((n,i)=>`<button data-op="${['wheel','pool','album','history'][i]}" aria-pressed="${i===1}">${n}</button>`).join(''));
  let label=hero||t==='c'?name(target):t==='w'?(g.path?name(g.path):'星铸双辉'):'星海相逢';
  const len=Array.from(hero||t==='c'||(t==='w'&&g.path)?state.names[target]:label).length;
  const english=t==='a'&&state.names.a===E.roster.a?'Astra':t==='b'&&state.names.b===E.roster.b?'Elio':'';

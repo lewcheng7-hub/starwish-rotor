@@ -26,10 +26,13 @@ function millView(){
    <h1>溪谷山庄</h1><span class="vStatus" data-status></span></div>
    ${button('animate',Valley.moving()?'动画：开':'动画：关','woodBtn animate')}<div class="resources">${stone}<b data-wallet></b><span>原石</span></div>
    ${button('guide',ico('help')+'<span>玩法</span>','woodBtn','山庄玩法')}
-   ${button('pool','返回祈愿 ↗','woodBtn honey')}</div>
+  </div>
   <div class="valleyView">
    <div class="timber"><div class="pan" tabindex="0" aria-label="山庄地图，扩地后可上下滚动">
-    <div class="world"><canvas aria-label="溪流、农田、矿洞和森林中的村民"></canvas>${plots}</div>
+    <div class="world"><canvas aria-label="溪谷山庄，中央许愿井通往角色祈愿"></canvas>
+     <button id="wishWell" type="button" data-op="pool" aria-label="许愿井，进入角色祈愿" style="left:${Valley.well.x/Valley.width*100}%;top:${Valley.well.y/H*100}%;height:${40/H*100}%">
+      <span class="wellSign"><strong>许愿井</strong><small>点击祈愿 ›</small></span>
+     </button>${plots}</div>
    </div></div>
    <div class="dispatch">
     <div class="operate">${button('run','<i></i><b data-run>开始</b>','go')}
@@ -47,7 +50,7 @@ function millView(){
     <small>${piece<0?'选中地块后，点下方建筑开建。':'右键收回，或点下方建筑替换。'}</small></div>
    <div class="storeRow heads"><small>可用数</small><span>铜阶</span><span>银阶</span><span>金阶</span></div>
    ${shop}
-   <div class="townActions">${button('auto','一键布局','woodBtn straw')}${button('pool','祈愿 · <span data-count></span>','woodBtn green')}</div>
+   <div class="townActions">${button('auto','一键布局','woodBtn straw')}${button('pool','许愿井 · <span data-count></span>','woodBtn green')}</div>
    <div class="property"><div><b>山庄地契</b><span>已建 ${m.slots.filter(c=>c>=0).length} / ${m.slots.length} 块</span></div>
     <div class="deeds">${scrolls}</div>
     ${button('expand','向南扩地　消耗 '+fmt(need)+' 金契','woodBtn '+(m.stock[11]>=need?'honey':'straw'))}</div>
@@ -62,5 +65,5 @@ function millView(){
  tickUI()
 }
 function guide(){
- show('溪谷山庄怎么玩','<div class="rules"><h3>开工才有收获</h3><p>点击「开始」，村民就会浇水、挖矿、伐木、钓鱼。每 10 秒基础产出 40 原石，持续入账。最小化仍会生产，暂停或关闭山庄即停。重开需手动开始，没有离线收益。</p><h3>在地图上建店</h3><p>祈愿可得铜阶建筑和地契。选中地块，点仓库里的建筑即可放置或替换。右键收回，触屏可点「收回」。仓库数字只计未建造的数量。一键布局会重排建筑，尽可能提高产量。</p><h3>沿地块编号结算</h3><p>鱼档增加固定产量，集市乘以倍率。铁匠铺紧跟集市时会得到额外订单，铜、银、金倍率分别变为 ×1.025、×1.09、×1.34。绿色编号表示加成生效。空地会断开加成，跨行相邻编号也可配对。</p><p>开局每 10 秒可得 (40 + 0.5) × 1.01 × 1.025 ≈ 41.9276 原石。</p><h3>升级和扩地</h3><p>3 个同类同阶物品可合成 1 个更高阶物品，最高为金阶。金契才能开新地，每次增加一块，依次消耗 1、3、9、27 张金契。扩地后可上下滚动地图。</p></div>',mainButton('close','知道了'))
+ show('溪谷山庄怎么玩','<div class="rules"><h3>在井边许愿</h3><p>点击村庄中央的许愿井进入祈愿。进入不消耗原石，每抽消耗 160 原石。点「返回山庄」或按 Esc 回到村庄。抽到的建筑和地契会自动入库。</p><h3>开工才有收获</h3><p>点击「开始」，村民就会浇水、挖矿、伐木、钓鱼。每 10 秒基础产出 40 原石，持续入账。抽卡和最小化时继续生产，暂停或退出游戏即停。重开需手动开始，没有离线收益。</p><h3>在地图上建店</h3><p>祈愿可得铜阶建筑和地契。选中地块，点仓库里的建筑即可放置或替换。右键收回，触屏可点「收回」。仓库数字只计未建造的数量。一键布局会重排建筑，尽可能提高产量。</p><h3>沿地块编号结算</h3><p>鱼档增加固定产量，集市乘以倍率。铁匠铺紧跟集市时会得到额外订单，铜、银、金倍率分别变为 ×1.025、×1.09、×1.34。绿色编号表示加成生效。空地会断开加成，跨行相邻编号也可配对。</p><p>开局每 10 秒可得 (40 + 0.5) × 1.01 × 1.025 ≈ 41.9276 原石。</p><h3>升级和扩地</h3><p>3 个同类同阶物品可合成 1 个更高阶物品，最高为金阶。金契才能开新地，每次增加一块，依次消耗 1、3、9、27 张金契。扩地后可上下滚动地图。</p></div>',mainButton('close','知道了'))
 }

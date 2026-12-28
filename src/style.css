@@ -362,7 +362,7 @@ nav button{padding:0 11px;min-width:55px}
 #hold .systemLight{margin-left:5px}
 #hold b{color:#ffdf94}
 #app:not(.working) .actions{gap:12px}
-#tabs [data-op=wheel]{display:flex;gap:7px;align-items:center}
+#tabs [data-op=wheel]{display:flex;gap:7px;align-items:center;color:#ffe1a0;font-weight:bold}
 #tabs [data-op=wheel] .ic{width:1.05em}
 @media(max-width:800px){
  #hold{justify-self:center;font-size:13px;gap:5px;padding:6px 10px}

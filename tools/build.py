@@ -1,4 +1,4 @@
-"""Assemble the standalone game, including its offline sharing template."""
+"""Assemble the private WebView2 resource for the Win32 executable."""
 from pathlib import Path
 import base64
 import json
@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-PAGE = ROOT / "play" / "星愿手记_轮盘篇.html"
+PAGE = ROOT / ".build" / "StarWish.html"
 
 
 def text(name):
@@ -28,7 +28,6 @@ def assemble():
     data = json.loads(text("preset.json"))
     data["images"] = {k: picture(v) for k, v in data["images"].items()}
     blocks = [
-        json.dumps(parts, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c"),
         css, text("engine.js"), text("icons.js"),
         json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
         text("preset.js"), text("ui.js"), text("photos.js"), "\n".join(text(f) for f in ("valley.js", "village-ui.js", "game.js"))
@@ -40,8 +39,8 @@ if __name__ == "__main__":
     page = assemble()
     if "--check" in sys.argv:
         if page != PAGE.read_bytes():
-            raise SystemExit("The playable HTML is out of date. Run python tools/build.py.")
-        print("OK: source matches the playable HTML byte for byte.")
+            raise SystemExit("The Win32 resource is out of date. Run python tools/build.py.")
+        print("OK: source matches the Win32 resource byte for byte.")
     else:
         PAGE.parent.mkdir(exist_ok=True)
         PAGE.write_bytes(page)

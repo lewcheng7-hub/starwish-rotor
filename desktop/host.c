@@ -19,7 +19,7 @@
 #else
 #define SINGLETON L"Local\\AstralWish_Rotor_v2"
 #define PREP_ERROR L"无法在本地应用数据目录中准备文件。请检查可用空间和写入权限。"
-#define TITLE L"星愿手记  ·  溪谷山庄 2.3    |    F11 全屏"
+#define TITLE L"星愿手记  ·  溪谷山庄 2.4    |    F11 全屏"
 #define CLASSNAME L"AstralWishRotorV2"
 #define HOST L"rotor.astralwish.example"
 #endif
@@ -157,22 +157,12 @@ static ULONG STDMETHODCALLTYPE name##Unref(kind *self){(void)self;return 1;}
 static vtType name##Table={name##Query,name##Ref,name##Unref,name##Invoke}; \
 static kind name##Callback={&name##Table};
 
-#define MILL_CLASS L"AstralWishMillWindow"
-#define WM_MILL_OPEN (WM_APP+21)
-#define WM_MILL_FOCUS (WM_APP+22)
-static ICoreWebView2Environment *appEnv;
-static ICoreWebView2Controller *millCtl;
-static ICoreWebView2 *millWeb;
-static HWND millWindow;
-static BOOL millPending;
-static WCHAR millUri[2080];
-
 DECLARE_CALLBACK(start,StartCB,startID)
 static HRESULT STDMETHODCALLTYPE startInvoke(StartCB *self,ICoreWebView2 *web,ICoreWebView2NavigationStartingEventArgs *args){
     (void)self;(void)web;
     LPWSTR addr=NULL;
     if(SUCCEEDED(ICoreWebView2NavigationStartingEventArgs_get_Uri(args,&addr))&&addr){
-        if(lstrcmpiW(addr,web==millWeb?millUri:uri)!=0 && wcsncmp(addr,L"blob:",5)!=0)
+        if(lstrcmpiW(addr,uri)!=0 && wcsncmp(addr,L"blob:",5)!=0)
             ICoreWebView2NavigationStartingEventArgs_put_Cancel(args,TRUE);
         CoTaskMemFree(addr);
     }
@@ -226,105 +216,6 @@ static HRESULT STDMETHODCALLTYPE keysInvoke(KeyCB *self,ICoreWebView2Controller 
  return S_OK;
 }
 INSTALL_CALLBACK(keys,KeyCB,ICoreWebView2AcceleratorKeyPressedEventHandlerVtbl)
-static void adjustMill(void){
- if(millCtl&&millWindow&&!IsIconic(millWindow)){
-  RECT r;GetClientRect(millWindow,&r);ICoreWebView2Controller_put_Bounds(millCtl,r);
- }
-}
-static void raiseApp(HWND target){
- if(!target)return;
- ShowWindow(target,IsIconic(target)?SW_RESTORE:SW_SHOW);
- SetForegroundWindow(target);
-}
-static LRESULT CALLBACK millProc(HWND h,UINT m,WPARAM w,LPARAM l){
- switch(m){
-  case WM_GETMINMAXINFO:{
-   MINMAXINFO *b=(MINMAXINFO*)l;b->ptMinTrackSize.x=650;b->ptMinTrackSize.y=530;return 0;
-  }
-  case WM_SIZE:adjustMill();return 0;
-  case WM_MOVE:if(millCtl)ICoreWebView2Controller_NotifyParentWindowPositionChanged(millCtl);return 0;
-  case WM_SETFOCUS:if(millCtl)ICoreWebView2Controller_MoveFocus(millCtl,COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);return 0;
-  case WM_DPICHANGED:{RECT *r=(RECT*)l;SetWindowPos(h,NULL,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);return 0;}
-  case WM_DESTROY:
-   millWindow=NULL;
-   if(!closing&&browser)ICoreWebView2_PostWebMessageAsString(browser,L"closed");
-   if(millCtl)ICoreWebView2Controller_Close(millCtl);
-   if(millWeb){ICoreWebView2_Release(millWeb);millWeb=NULL;}
-   if(millCtl){ICoreWebView2Controller_Release(millCtl);millCtl=NULL;}
-   return 0;
- }
- return DefWindowProcW(h,m,w,l);
-}
-typedef ICoreWebView2WebMessageReceivedEventHandler MsgCB;
-static const GUID msgID={0x57213f19,0x00e6,0x49fa,{0x8e,0x07,0x89,0x8e,0xa0,0x1e,0xcb,0xd2}};
-DECLARE_CALLBACK(bridge,MsgCB,msgID)
-static HRESULT STDMETHODCALLTYPE bridgeInvoke(MsgCB *self,ICoreWebView2 *web,ICoreWebView2WebMessageReceivedEventArgs *args){
- (void)self;
- if(closing||!browser)return S_OK;
- LPWSTR data=NULL;
- if(FAILED(ICoreWebView2WebMessageReceivedEventArgs_TryGetWebMessageAsString(args,&data))||!data)return S_OK;
- if(web==browser){
-  if(!lstrcmpW(data,L"open"))PostMessageW(window,WM_MILL_OPEN,0,0);
-  else if(!lstrcmpW(data,L"reset")&&millWindow)PostMessageW(millWindow,WM_CLOSE,0,0);
-  else if(millWeb&&data[0]=='{'&&lstrlenW(data)<8192)ICoreWebView2_PostWebMessageAsString(millWeb,data);
- }else if(web==millWeb){
-  if(!lstrcmpW(data,L"main"))PostMessageW(window,WM_MILL_FOCUS,0,0);
-  else if(lstrlenW(data)<160)ICoreWebView2_PostWebMessageAsString(browser,data);
- }
- CoTaskMemFree(data);return S_OK;
-}
-INSTALL_CALLBACK(bridge,MsgCB,ICoreWebView2WebMessageReceivedEventHandlerVtbl)
-DECLARE_CALLBACK(second,CtrlCB,controllerID)
-static HRESULT STDMETHODCALLTYPE secondInvoke(CtrlCB *self,HRESULT hr,ICoreWebView2Controller *ctrl){
- (void)self;millPending=FALSE;
- if(closing||!millWindow)return S_OK;
- if(FAILED(hr)||!ctrl)goto fail;
- millCtl=ctrl;ICoreWebView2Controller_AddRef(ctrl);
- if(FAILED(ICoreWebView2Controller_get_CoreWebView2(ctrl,&millWeb))||!millWeb)goto fail;
- ICoreWebView2Settings *prefs=NULL;
- if(SUCCEEDED(ICoreWebView2_get_Settings(millWeb,&prefs))&&prefs){
-  ICoreWebView2Settings_put_IsWebMessageEnabled(prefs,TRUE);
-  ICoreWebView2Settings_put_AreHostObjectsAllowed(prefs,FALSE);
-  ICoreWebView2Settings_put_AreDefaultContextMenusEnabled(prefs,FALSE);
-  ICoreWebView2Settings_put_IsStatusBarEnabled(prefs,FALSE);
-  ICoreWebView2Settings_Release(prefs);
- }
- ICoreWebView2_3 *v3=NULL;
- if(SUCCEEDED(ICoreWebView2_QueryInterface(millWeb,&view3ID,(void**)&v3))&&v3){
-  ICoreWebView2_3_SetVirtualHostNameToFolderMapping(v3,HOST,content,COREWEBVIEW2_HOST_RESOURCE_ACCESS_KIND_DENY_CORS);
-  ICoreWebView2_3_Release(v3);
- }
- StringCchPrintfW(millUri,2080,L"%ls#resource",uri);
- EventRegistrationToken e1,e2;
- if(FAILED(ICoreWebView2_add_WebMessageReceived(millWeb,&bridgeCallback,&e1))||
-    FAILED(ICoreWebView2_add_NavigationStarting(millWeb,&startCallback,&e2))||
-    FAILED(ICoreWebView2_Navigate(millWeb,millUri)))goto fail;
- adjustMill();ICoreWebView2Controller_put_IsVisible(ctrl,TRUE);
- return S_OK;
- fail:
- PostMessageW(millWindow,WM_CLOSE,0,0);
- if(browser)ICoreWebView2_PostWebMessageAsString(browser,L"unavailable");
- return S_OK;
-}
-INSTALL_CALLBACK(second,CtrlCB,ICoreWebView2CreateCoreWebView2ControllerCompletedHandlerVtbl)
-static void openMill(void){
- if(millWindow){raiseApp(millWindow);return;}
- if(!appEnv||millPending||closing)return;
- MONITORINFO info={0};info.cbSize=sizeof(info);
- if(!GetMonitorInfoW(MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST),&info))return;
- RECT work=info.rcWork;
- UINT dpi=GetDpiForWindow(window);
- int w=min(work.right-work.left,MulDiv(1200,dpi,96)),h=min(work.bottom-work.top,MulDiv(830,dpi,96));
- millWindow=CreateWindowExW(WS_EX_APPWINDOW,MILL_CLASS,L"星愿手记  ·  溪谷山庄",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
-   (work.left+work.right-w)/2,(work.top+work.bottom-h)/2,w,h,NULL,NULL,GetModuleHandleW(NULL),NULL);
- if(!millWindow){ICoreWebView2_PostWebMessageAsString(browser,L"unavailable");return;}
- ShowWindow(millWindow,SW_SHOW);UpdateWindow(millWindow);
- millPending=TRUE;
- if(FAILED(ICoreWebView2Environment_CreateCoreWebView2Controller(appEnv,millWindow,&secondCallback))){
-  millPending=FALSE;DestroyWindow(millWindow);ICoreWebView2_PostWebMessageAsString(browser,L"unavailable");
- }
-}
-
 DECLARE_CALLBACK(ctrl,CtrlCB,controllerID)
 static HRESULT STDMETHODCALLTYPE ctrlInvoke(CtrlCB *self,HRESULT hr,ICoreWebView2Controller *ctrl) {
     (void)self;
@@ -336,7 +227,7 @@ static HRESULT STDMETHODCALLTYPE ctrlInvoke(CtrlCB *self,HRESULT hr,ICoreWebView
     if(FAILED(ICoreWebView2Controller_get_CoreWebView2(ctrl,&browser))||!browser){failover();return S_OK;}
     ICoreWebView2Settings *settings=NULL;
     if(SUCCEEDED(ICoreWebView2_get_Settings(browser,&settings))&&settings){
-        ICoreWebView2Settings_put_IsWebMessageEnabled(settings,TRUE);
+        ICoreWebView2Settings_put_IsWebMessageEnabled(settings,FALSE);
         ICoreWebView2Settings_put_AreHostObjectsAllowed(settings,FALSE);
         ICoreWebView2Settings_put_AreDefaultContextMenusEnabled(settings,FALSE);
         ICoreWebView2Settings_put_IsStatusBarEnabled(settings,FALSE);
@@ -353,8 +244,7 @@ static HRESULT STDMETHODCALLTYPE ctrlInvoke(CtrlCB *self,HRESULT hr,ICoreWebView
         if(FAILED(UrlCreateFromPathW(pagePath,uri,&len,0))){failover();return S_OK;}
     }
     fit();
-    EventRegistrationToken st,done,kb,msg;
-    ICoreWebView2_add_WebMessageReceived(browser,&bridgeCallback,&msg);
+    EventRegistrationToken st,done,kb;
     ICoreWebView2Controller_add_AcceleratorKeyPressed(controller,&keysCallback,&kb);
     if(FAILED(ICoreWebView2_add_NavigationStarting(browser,&startCallback,&st))||
        FAILED(ICoreWebView2_add_NavigationCompleted(browser,&doneCallback,&done))||
@@ -365,15 +255,12 @@ INSTALL_CALLBACK(ctrl,CtrlCB,ICoreWebView2CreateCoreWebView2ControllerCompletedH
 DECLARE_CALLBACK(env,EnvCB,envID)
 static HRESULT STDMETHODCALLTYPE envInvoke(EnvCB *self,HRESULT hr,ICoreWebView2Environment *env) {
     (void)self;
-    if(!closing&&SUCCEEDED(hr)&&env){appEnv=env;ICoreWebView2Environment_AddRef(env);}
     if(!closing&&(FAILED(hr)||!env||FAILED(ICoreWebView2Environment_CreateCoreWebView2Controller(env,window,&ctrlCallback))))failover();
     return S_OK;
 }
 INSTALL_CALLBACK(env,EnvCB,ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandlerVtbl)
 static LRESULT CALLBACK procedure(HWND h,UINT m,WPARAM w,LPARAM l) {
     switch(m){
-        case WM_MILL_OPEN:openMill();return 0;
-        case WM_MILL_FOCUS:raiseApp(window);return 0;
         case WM_FULLSCREEN:toggleScreen(h);return 0;
         case WM_SYSCOMMAND:
             if((w&0xFFF0)==CMD_DETAILS){
@@ -407,15 +294,11 @@ static LRESULT CALLBACK procedure(HWND h,UINT m,WPARAM w,LPARAM l) {
         case WM_FALLBACK:{
             if(closing||online)return 0;
             closing=TRUE;KillTimer(h,11);
-            if((INT_PTR)ShellExecuteW(h,L"open",pagePath,NULL,content,SW_SHOWNORMAL)<=32){
-                MessageBoxW(h,L"无法启动 WebView2。请检查是否已安装 WebView2 运行时。",TITLE,MB_ICONWARNING);
-            }
+            MessageBoxW(h,L"无法启动游戏界面。请检查 Microsoft Edge WebView2 运行时。",TITLE,MB_ICONWARNING);
             DestroyWindow(h);return 0;
         }
         case WM_DESTROY:
             closing=TRUE;KillTimer(h,11);
-            if(millWindow)DestroyWindow(millWindow);
-            if(appEnv){ICoreWebView2Environment_Release(appEnv);appEnv=NULL;}
             if(controller)ICoreWebView2Controller_Close(controller);
             if(browser){ICoreWebView2_Release(browser);browser=NULL;}
             if(controller){ICoreWebView2Controller_Release(controller);controller=NULL;}
@@ -444,8 +327,6 @@ int WINAPI WinMain(HINSTANCE me,HINSTANCE prev,LPSTR cmd,int how) {
     WNDCLASSEXW cls={0};cls.cbSize=sizeof(cls);cls.hInstance=me;cls.lpszClassName=CLASSNAME;
     cls.lpfnWndProc=procedure;cls.hCursor=LoadCursorW(NULL,IDC_ARROW);cls.hbrBackground=dark;
     cls.hIcon=LoadIconW(me,MAKEINTRESOURCEW(1));cls.hIconSm=cls.hIcon;
-    if(!RegisterClassExW(&cls))return 1;
-    cls.lpfnWndProc=millProc;cls.lpszClassName=MILL_CLASS;
     if(!RegisterClassExW(&cls))return 1;
     RECT work;SystemParametersInfoW(SPI_GETWORKAREA,0,&work,0);
     int width=work.right-work.left,height=work.bottom-work.top;

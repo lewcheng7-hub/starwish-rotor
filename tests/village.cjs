@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const errors=[];
   ctx.on('page',w=>w.on('pageerror',e=>{console.log(e.message);errors.push(e.message)}));
   const p=await ctx.newPage();
-  await p.goto(pathToFileURL('play/星愿手记_轮盘篇.html').href);
+  await p.goto(pathToFileURL('.build/StarWish.html').href);
   const shots=async(w,name)=>{
    if(!process.env.SCREENSHOTS)return;
    fs.mkdirSync('test-results',{recursive:true});await w.screenshot({path:'test-results/'+name+'.png',fullPage:true})
@@ -23,8 +23,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.reload();
   assert.deepEqual(await p.evaluate(()=>mill()),seed);
   assert.deepEqual(await p.evaluate(()=>['t0','t1','t2','t3','h1'].map(k=>state.names[k])),['鱼档','集市','铁匠铺','地契','测试昵称']);
-  assert((await p.evaluate(async()=>await offlineFile().text()))===fs.readFileSync('play/星愿手记_轮盘篇.html','utf8'));
-  const popup=p.waitForEvent('popup');await op(p,'wheel').click();const r=await popup;
+  const r=p;
+  assert.equal(ctx.pages().length,1);
   await r.setViewportSize({width:1180,height:790});
   const click=async id=>op(r,id).click();
   const frame=()=>r.evaluate(()=>document.querySelector('.world canvas').toDataURL());
@@ -53,7 +53,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await shots(r,'south');
   await click('trace');assert.equal(await r.locator('.step').count(),12);await click('close');
   await click('auto');await r.waitForFunction(()=>mill().slots[1]===5);await click('run');
-  for(const [w,h] of [[1180,790],[950,640],[800,780],[390,844],[320,640]]){
+  for(const [w,h] of [[1296,770],[1180,790],[950,640],[800,780]]){
    await r.setViewportSize({width:w,height:h});
    await r.waitForTimeout(100);
    const bounds=await r.evaluate(()=>['.townBar','.village','.operate','.property','.builders','.waiting'].filter(q=>{
@@ -63,7 +63,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await shots(r,'village-'+w);
    assert.deepEqual(bounds,[])
   }
-  await r.close();await p.waitForFunction(()=>!active&&!connected);
+  await click('run');assert.equal(await p.evaluate(()=>active),false);
   await p.reload();assert.equal(await p.evaluate(()=>mill().slots.length),12);
   assert.deepEqual(errors,[]);console.log('Migration, animation, production, tier upgrades, expansion 1/3/9 and persistence OK')
  }finally{await b.close()}

@@ -2,30 +2,7 @@ const albumIds=['a','h4','h1','h2','h3','h12','h13'];
 const copies=id=>E.groups.reduce((n,k)=>n+(state.groups[k].bag[id]||0),0);
 function album(){
  const count=albumIds.filter(k=>copies(k)).length;
- show('好友图鉴 · '+count+' / 7','<p class="note">各卡池合计获得的张数。点头像可在本机换图、改名。</p><div class="albumGrid">'+albumIds.map((id,i)=>button('portrait:'+id,avatar(id,i<2?5:4)+'<b>'+name(id)+'</b><span>'+(i<2?'五星':'四星')+(i===0||i===2||i===3||i===4?' UP':'常驻')+'</span><small>'+(copies(id)?'已获得 × '+copies(id):'未获得')+'</small>','collect '+(copies(id)?'got':''))).join('')+'</div>',backButton('share','分享离线版')+mainButton('close','返回卡池'));
-}
-const lanCode=document.getElementById('wifiCode').content;
-const offlineName='星愿手记_轮盘篇.html';
-function offlineFile(){
- const parts=JSON.parse(document.getElementById('block1').textContent);
- let src=parts[0];
- for(let i=1;i<parts.length;i++)src+=document.getElementById('block'+i).textContent+parts[i];
- return new File([src],offlineName,{type:'text/html'});
-}
-function sharePage(){
- let wifi=lanCode&&location.protocol==='http:';
- let canSend=false;
- try{canSend=!!navigator.canShare?.({files:[offlineFile()]})}catch(e){}
- show('分享离线版','<div class="shareBox">'+(wifi?'<img alt="局域网二维码" src="data:image/png;base64,'+lanCode+'"><h3>同一网络扫码即玩</h3><input id="pageUrl" readonly aria-label="本地地址"><p class="hint">保持电脑分享窗口开启。网页加载完成后，断网也可以继续抽卡。</p>':'<h3>一份文件，随时开抽</h3>')+'<p class="note">把「星愿手记_轮盘篇.html」发给朋友。电脑双击打开，手机保存后用浏览器打开。若手机只能预览，请用电脑开启局域网扫码。</p><p class="hint">包含七张初始照片、山庄和祈愿。个人记录、改名和后来换的照片只保存在当前浏览器。</p></div>',(canSend?backButton('send','发送文件'):'')+mainButton('copy','保存离线网页'));
- if(wifi){$('#pageUrl').value=location.href;$('#pageUrl').onclick=e=>e.target.select()}
-}
-function copyLink(){
- const url=URL.createObjectURL(offlineFile()),a=document.createElement('a');
- a.href=url;a.download=offlineName;modal.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-async function sendLink(){
- try{await navigator.share({files:[offlineFile()],title:'星愿手记 · 至臻张子'})}
- catch(e){if(e.name!=='AbortError')tip('系统不支持发送网页，请先保存再转发。')}
+ show('好友图鉴 · '+count+' / 7','<p class="note">各卡池合计获得的张数。点头像可在本机换图、改名。</p><div class="albumGrid">'+albumIds.map((id,i)=>button('portrait:'+id,avatar(id,i<2?5:4)+'<b>'+name(id)+'</b><span>'+(i<2?'五星':'四星')+(i===0||i===2||i===3||i===4?' UP':'常驻')+'</span><small>'+(copies(id)?'已获得 × '+copies(id):'未获得')+'</small>','collect '+(copies(id)?'got':''))).join('')+'</div>',mainButton('close','返回卡池'));
 }
 const units=['鱼档','集市','铁匠铺'], ranks=['铜','银','金'],tones=['#f1aa78','#daf1ff','#ffda68'];
 const amounts=[[.5,1.75,6],[1.01,1.04,1.16],[1.005,1.02,1.08],[1.025,1.09,1.34]];
@@ -139,17 +116,10 @@ function tracePanel(){
  let m=mill(),values=trail(m.slots);
  show('每 10 秒产出明细','<p class="note">基础 40 原石，从 1 号地开始按编号结算。中间值保留精度，最终四舍五入至四位小数。</p>'+m.slots.map((c,i)=>'<div class="step"><span>'+(i+1)+'　'+(c<0?'空地':label(c))+'</span><b>'+(c<0?'—':effect(c,kind(m.slots[i-1])===1))+'</b><strong>'+short(values[i])+'</strong></div>').join(''),mainButton('close','知道了'))
 }
-const bridge=window.chrome?.webview;
-let remote=null,connected=false,active=false,hasStarted=false,phase=0,earned=0,startedAt=0,residual=0,writeAt=0,receivedAt=0,lastFrame=0;
-const asChild=location.hash==='#resource'&&!!(bridge||window.opener);
-let docked=false;
-function post(payload){
- if(bridge){bridge.postMessage(payload);return}
- const dest=asChild?window.opener:remote;
- if(dest&&!dest.closed)dest.postMessage(payload,location.protocol==='file:'?'*':location.origin)
-}
+// The village and the wish screen use one in-memory clock and one wallet.
+let active=false,hasStarted=false,phase=0,earned=0,startedAt=0,residual=0,writeAt=0,lastFrame=0;
 function syncMill(now=performance.now()){
- if(asChild||!active)return 0;
+ if(!active)return 0;
  const dt=Math.max(0,now-startedAt);
  startedAt=now;
  const m=mill(),raw=yieldOf(m.slots)*dt/millPeriod+residual,amount=Math.floor(raw);
@@ -157,9 +127,6 @@ function syncMill(now=performance.now()){
  m.money+=amount;earned+=amount;phase+=dt;
  m.round+=Math.floor(phase/millPeriod);phase%=millPeriod;
  return amount
-}
-function progress(){
- return asChild&&active?(phase+Math.max(0,performance.now()-receivedAt))%millPeriod:phase
 }
 function setActive(on){
  syncMill();active=on;startedAt=performance.now();
@@ -176,11 +143,6 @@ function progressText(cost){
  if(!active)return '待启动';
  const secs=Math.ceil(need*millPeriod/yieldOf(mill().slots)/1000);
  return Math.floor(secs/60)+' 分 '+String(secs%60).padStart(2,'0')+' 秒'
-}
-function notify(action='',msg=''){
- if(!connected||asChild||docked)return;
- const m=mill();
- post(JSON.stringify({mill:m,n:group().n,baseRound,phase,earned,active,hasStarted,action,msg,chosen}))
 }
 function setText(q,t){
  document.querySelectorAll(q).forEach(e=>{if(e.textContent!==t)e.textContent=t})
@@ -206,36 +168,35 @@ function tickUI(){
 function updateRunner(){
  if(!displayMill)return;
  const fill=$('.season i');
- if(fill)fill.style.width=100*progress()/millPeriod+'%';
+ if(fill)fill.style.width=100*phase/millPeriod+'%';
  Valley.frame(performance.now(),active)
 }
 let baseRound=0;
 function panel(show){
+ if(result.open)resultEnd();
+ if(modal.open)closeModal();
+ if(show===displayMill)return;
+ syncMill();
  displayMill=show;
- $('#app').classList.toggle('working',show);
- $('#mill').hidden=!show;document.querySelector('main').hidden=show;
- if(show)millView();else render();tickUI();
+ const app=$('#app');
+ app.classList.toggle('working',show);
+ $('#mill').hidden=!show;
+ $('main').hidden=show;
+ if(show){
+  app.classList.remove('wedding');
+  millView()
+ }else{
+  Valley.frame(performance.now(),false);
+  render()
+ }
  window.scrollTo(0,0)
 }
-function openWorkshop(){
- if(bridge){post('open');return}
- if(remote&&!remote.closed){remote.focus();return}
- const page=new URL(location.href);page.hash='resource';
- remote=window.open(page.href,'_blank','popup,width=1180,height=800,resizable=yes');
- if(!remote){docked=true;panel(true)}
-}
-function stopWorkshop(){
- if(active)setActive(false);
- connected=false;remote=null;tickUI()
-}
-function handleCommand(action,c,index){
+function handleCommand(action,c){
+ if(action==='run')return setActive(!active);
  const m=mill();syncMill();
- if(Number.isInteger(index)&&index>=0&&index<m.slots.length)chosen=index;
  const before=yieldOf(m.slots);let msg='';
- if(action==='run'){
-  setActive(!active)
- }else if(action==='fit'){
-  if(!Number.isInteger(c)||c<0||c>8||freeStock()[c]<1)return notify('notice','仓库里没有这栋建筑，请先祈愿或收回已建建筑。');
+ if(action==='fit'){
+  if(!Number.isInteger(c)||c<0||c>8||freeStock()[c]<1)return tip('仓库里没有这栋建筑，请先祈愿或收回已建建筑。');
   m.slots[chosen]=c;
   for(let d=1;d<m.slots.length;d++)if(m.slots[(chosen+d)%m.slots.length]===-1){chosen=(chosen+d)%m.slots.length;break}
  }else if(action==='unfit'){
@@ -243,7 +204,7 @@ function handleCommand(action,c,index){
  }else if(action==='keysUp'){
   m.stock.splice(9,3,...keyPile(m.stock))
  }else if(action==='buySlot'){
-  if(!buySlot(m,c))return notify('notice','金契不足或地块已解锁。');
+  if(!buySlot(m,c))return tip('金契不足或地块已解锁。');
   chosen=m.slots.length-1;msg='已开垦第 '+m.slots.length+' 块地'
  }else if(action==='craft'||action==='forceCraft'){
   if(!Number.isInteger(c)||!combine(m,c))return;
@@ -252,47 +213,15 @@ function handleCommand(action,c,index){
  else if(action==='auto')m.slots=plan(m);
  else return;
  const diff=yieldOf(m.slots)-before;
- if(action!=='run'&&!msg)msg=diff?'每 10 秒 '+(diff>0?'+':'')+short(diff/1e4)+' 原石':'每 10 秒产出 '+short(before/1e4)+' 原石';
- save();tickUI();
- if(docked)applyResult(action,msg);else notify(action,msg)
-}
-function applyResult(action,msg){
- if(action==='buySlot')chosen=mill().slots.length-1;
- if(action!=='run'&&action!=='notice')millView();
+ if(!msg)msg=diff?'每 10 秒 '+(diff>0?'+':'')+short(diff/1e4)+' 原石':'每 10 秒产出 '+short(before/1e4)+' 原石';
+ save();millView();
  if(action==='allCraft'||action==='buySlot')closeModal();
  if(action==='craft'||action==='forceCraft')fusePanel();
  if(action==='keysUp')expandPanel();
- if(action==='draw'&&modal.open){
-  if(modal.querySelector('.fusion'))fusePanel();
-  else if(modal.querySelector('.keysOverview'))expandPanel()
- }
  if(msg)tip(msg)
 }
-function receive(data){
- if(typeof data!=='string')return;
- if(asChild){
-  if(!data.startsWith('{'))return;
-  const d=JSON.parse(data);if(!d.mill)return;
-  state.mill=d.mill;group().n=d.n;phase=d.phase;earned=d.earned;active=d.active;hasStarted=d.hasStarted;receivedAt=performance.now();baseRound=d.baseRound;
-  if(d.action&&d.action!=='draw'&&d.action!=='run'&&d.action!=='ready')chosen=d.chosen;
-  if(d.action==='ready'){panel(true);$('#app').classList.remove('booting')}
-  else if(d.action)applyResult(d.action,d.msg);
-  tickUI();return
- }
- if(data==='ready'){connected=true;syncMill();notify('ready');return}
- if(data==='closed'){stopWorkshop();return}
- if(data==='unavailable'){stopWorkshop();tip('山庄窗口启动失败，请重新打开。');return}
- if(!connected||!data.startsWith('op:'))return;
- const [,op,c,i]=data.split(':');handleCommand(op,Number(c),Number(i))
-}
 function wheelOp(id,c){
- if(id==='wheel'||id==='pool'){
-  if(result.open)resultEnd();if(modal.open)closeModal();
-  if(id==='wheel')return openWorkshop();
-  if(asChild){if(bridge)post('main');else window.opener.focus()}
-  else if(docked){docked=false;panel(false)}
-  return
- }
+ if(id==='wheel'||id==='pool')return panel(id==='wheel');
  if(id==='guide')return guide();
  if(id==='trace')return tracePanel();
  if(id==='expand')return expandPanel();
@@ -300,8 +229,7 @@ function wheelOp(id,c){
  if(id==='slot'){chosen=c;millView();return}
  if(id==='fit'&&freeStock()[c]<1)return tip('仓库里没有'+label(c)+'，请先祈愿或收回已建建筑。');
  if(id==='craft'&&previewCraft(c).includes('每 10 秒 -'))return show('合成后产量会降低','这次合成将使'+previewCraft(c)+' 原石。合成后无法拆分。',backButton('fuse','返回')+mainButton('forceCraft:'+c,'继续合成'));
- if(asChild)post('op:'+id+':'+c+':'+chosen);
- else if(docked)handleCommand(id,c,chosen)
+ if(displayMill)handleCommand(id,c)
 }
 function startWheel(){
  // Upgrade only default item names. Keep personal names, draw history and slot IDs unchanged.
@@ -312,28 +240,15 @@ function startWheel(){
  while(mill().stock.length<12)mill().stock.push(0);
  delete mill().stamp;
  baseRound=mill().round;
- if(bridge)bridge.addEventListener('message',e=>receive(e.data));
- else window.addEventListener('message',e=>{
-  if((e.origin===location.origin||location.protocol==="file:"&&e.origin==="null")&&e.source&&e.source===(asChild?window.opener:remote))receive(e.data)
- });
- if(asChild){
-  document.title='星愿手记 · 溪谷山庄';$('#app').classList.add('working','booting');
-  post('ready');
-  if(!bridge)window.addEventListener('pagehide',()=>post('closed'));
-  setInterval(()=>{if(!bridge&&(!window.opener||window.opener.closed))window.close()},550)
- }else{
-  save();panel(false);
-  if(bridge)post('reset');
-  window.addEventListener('pagehide',()=>{setActive(false);if(remote&&!remote.closed)remote.close()});
-  document.addEventListener('visibilitychange',()=>{if(active){syncMill();save();tickUI();notify()}});
-  setInterval(()=>{
-   if(remote&&remote.closed){stopWorkshop();return}
-   if(!active)return;
-   const now=performance.now();syncMill(now);
-   if(now-writeAt>=1000){save();writeAt=now}
-   tickUI();notify()
-  },150)
- }
+ save();panel(true);
+ window.addEventListener('pagehide',()=>setActive(false));
+ document.addEventListener('visibilitychange',()=>{if(active){syncMill();save();tickUI()}});
+ setInterval(()=>{
+  if(!active)return;
+  const now=performance.now();syncMill(now);
+  if(now-writeAt>=1000){save();writeAt=now}
+  tickUI()
+ },150);
  function frame(t){if(displayMill&&active&&t-lastFrame>25){updateRunner();lastFrame=t}requestAnimationFrame(frame)}
  requestAnimationFrame(frame)
 }
@@ -392,7 +307,7 @@ function renderPull(rows,bulk=false,want=0){
  const foot=bulk?button('history','查看记录','muted')+mainButton('batch','继续批量祈愿'):drawBtn(n,true);
  const stage=()=>{
   result.innerHTML=`<div class="outcome ${state.skip?'instant':''}"><div class="r-title"><small>${E.pool[t].title}</small><h2 id="resultTitle">${ico('spark')}${title}${ico('spark')}</h2>${motto?'<p>'+motto+'</p>':''}</div>
-   ${cards}<div class="r-end"><div class="costLine"><button data-op="wheel">山庄 · 新增 ${three} 件</button><span>余额 <b data-wallet></b></span><span data-count></span></div><p>五星已垫 ${g.p5} / ${E.cap(t)}　·　最多 ${E.cap(t)-g.p5} 抽出金</p><div>${button('done','返回卡池','muted')}${foot}</div></div>
+   ${cards}<div class="r-end"><div class="costLine"><button data-op="wheel">返回山庄 · 新增 ${three} 件</button><span>余额 <b data-wallet></b></span><span data-count></span></div><p>五星已垫 ${g.p5} / ${E.cap(t)}　·　最多 ${E.cap(t)-g.p5} 抽出金</p><div>${button('done','返回卡池','muted')}${foot}</div></div>
    ${button('done',ico('close'),'smallcircle exit','返回卡池')}</div>`;
   result.scrollTop=0;tickUI();
   $('[data-op="done"]').focus({preventScroll:true});
@@ -410,18 +325,21 @@ function pull(n,bulk=false,until=0){
  clearTimeout(activeTimer);if(modal.open)closeModal();
  syncMill();
  const can=Math.floor(mill().money/1600000);
- if(can<n&&!until||can===0){save();tickUI();if(result.open)resultEnd();openWorkshop();return tip('原石不足，当前可抽 '+can+' 次，请在溪谷山庄点击开始。')}
+ if(can<n&&!until||can===0){
+  save();panel(true);
+  return tip('原石不足，当前可抽 '+can+' 次。'+(active?'山庄正在生产。':hasStarted?'点击「继续」恢复生产。':'点击「开始」生产原石。'))
+ }
  const rows=E.batch(state,state.tab,Math.min(n,can),until);
  mill().money-=rows.length*1600000;
  for(const row of rows)if(row.star===3)mill().stock[Number(row.id.slice(1))*3]++;
- save();render();notify('draw');renderPull(rows,bulk,until);
+ save();render();renderPull(rows,bulk,until);
 }
 function eventOp(op){
  const [id,arg]=op.split(':');
  if(['run','expand','keysUp','buySlot','slot','fit','unfit','wheel','pool','guide','trace','fuse','craft','forceCraft','allCraft','auto'].includes(id))return wheelOp(id,+arg);
  switch(id) {
   case 'animate':Valley.toggle();setText('.animate',Valley.moving()?'动画：开':'动画：关');break;
-  case 'album':album();break;case 'share':sharePage();break;case 'copy':copyLink();break;case 'send':sendLink();break;case 'tab': if(E.pool[arg]&&arg!==state.tab){state.tab=arg;save();render()}break;
+  case 'album':album();break;case 'tab': if(E.pool[arg]&&arg!==state.tab){state.tab=arg;save();render()}break;
   case 'photos':photoStudio();break;
   case 'portrait':photoStudio(arg);break;
   case 'close':closeModal();break;
@@ -456,9 +374,13 @@ document.addEventListener('change',e=>{if(e.target.id==='fast'){state.skip=e.tar
 modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
 result.addEventListener('cancel',e=>{e.preventDefault();if($('#result .scene'))eventOp('skipScene');else resultEnd()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!e.repeat&&!displayMill&&!modal.open&&!result.open){
+  e.preventDefault();panel(true)
+ }
+});
 html('#logo',mark);
-html('#tools',button('photos',ico('photo')+'换图','tool history','更换形象与名字')+button('rules',ico('help'),'tool','概率与规则')+button('share',ico('share')+'分享','tool history share','分享离线版'));
+html('#tools',button('photos',ico('photo')+'换图','tool history','更换形象与名字')+button('rules',ico('help'),'tool','概率与规则'));
 makeDust($('#dust'),90);startWheel();
-const picturesReady=asChild?Promise.resolve(true):startPhotos().then(ok=>{if(ok&&photos.size)render();return ok});
-/* SETUP_SHARING */
+const picturesReady=startPhotos().then(ok=>{if(ok&&photos.size&&!displayMill)render();return ok});
 if(saveError)tip('本机存档读取失败，当前为新进度。');

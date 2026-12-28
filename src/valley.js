@@ -2,7 +2,8 @@
 // Bake terrain once per layout. Only redraw the moving layer during production.
 const Valley=(()=>{
  const width=400, height=280, stride=54;
- const plot=i=>[151+i%3*60,120+Math.floor(i/3)*stride];
+ const well={x:width/2,y:height/2};
+ const plot=i=>[151+i%3*60,i<3?102:184+(Math.floor(i/3)-1)*stride];
  const depth=n=>height+Math.max(0,Math.ceil(n/3)-3)*stride;
  const board=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
  let g,seed=17;
@@ -208,6 +209,70 @@ const Valley=(()=>{
    box(X-(d===1?6:0),Y-2,7,3,wood);box(X-(d===1?6:0),Y-2,7,1,sun);post(X,Y+2,7)
   }
  }
+ // A public square occupies the path between rows, outside the building inventory.
+ function square(){
+  lane(119,136,184,15);
+  for(let [r,h,c] of [[37,14,'#c48a51'],[35,13,'#ffdfa1'],[32,11,'#e6ac6f'],[30,10,'#f7c986']])oval(well.x,well.y+7,r,h,c);
+  for(let i=0;i<16;i++){
+   const a=Math.PI*i/8;
+   box(well.x+Math.cos(a)*33-1,well.y+6+Math.sin(a)*12,3,2,'#bb8058')
+  }
+  for(let [x,y] of [[133,132],[159,156],[284,132],[281,157]]){
+   bunch(x,y-3,6,leaves[0]);bunch(x+7,y-1,5,leaves[1]);
+   for(let k=0;k<5;k++)flower(x-4+k*3,y-1-k%2*3,[white,'#ff6e65',sun][k%3])
+  }
+  for(let x of [167,233]){
+   post(x,151,16);panel(x-3,131,7,9,'#ce6738');box(x-2,132,5,6,sun);
+   box(x-1,133,3,4,white);panel(x-4,129,9,3,wood);box(x-1,127,3,2,ink);
+   box(x-3,147,7,3,wood)
+  }
+ }
+ function wishingWell(t){
+  const {x,y}=well;
+  oval(x,y+16,22,4,'#a16b48');oval(x,y+14,19,4,'#76514a');
+  // Stone drum with offset courses and a luminous pool.
+  oval(x,y+12,15,5,ink);box(x-15,y+6,31,7,ink);
+  for(let j=0;j<2;j++)for(let i=-2;i<=2;i++){
+   let a=x+i*6-3,b=y+11-j*4-Math.abs(i);
+   box(a+1,b,5,4,i>0?'#837796':'#aea0ad');box(a+1,b,5,1,'#f6d6bc')
+  }
+  for(let [offset,w,h,c] of [[7,17,5,ink],[6,16,5,'#a98988'],[5,16,5,'#ffe2aa'],[5,13,4,'#4d436c'],[6,12,3,'#277ac0'],[6,10,2,'#35deeb']])oval(x,y+offset,w,h,c);
+  box(x-6+Math.sin(4*t)*3,y+6,7,1,'#f1ffff');box(x+3+Math.cos(3*t)*3,y+7,4,1,'#acffff');
+  for(let d of [-1,1]){
+   let a=x+14*d;
+   panel(a-2,y-8,5,17,cedar);box(a-1,y-7,2,14,sun);
+   for(let j of [-4,5])panel(a-3,y+j,7,3,gold);
+   line(a,y-1,a-d*6,y-7,wood,2)
+  }
+  panel(x-18,y-5,37,3,wood);box(x-5,y-5,11,2,'#c88440');
+  for(let a=0;a<4;a++)box(x-4+2*a,y-5,1,3,sun);
+  box(x+8,y-3,1,7,wood);panel(x+5,y+1,7,5,'#c57239');box(x+6,y+2,5,1,sun);
+  // Jewel-toned tiled canopy and curled golden eaves.
+  for(let j=0;j<11;j++){
+   const w=3+Math.floor(j*1.58),h=y-17+j;
+   box(x-w,h,2*w+1,2,'#352948');
+   for(let k=-w+2;k<w-1;k++)dot(x+k,h,['#5544a1','#7962d0','#a396fb','#6154bc'][(Math.floor((k+30)/4)+j)%4]);
+   box(x-w+1,h,2,1,sun);box(x+w-2,h,2,1,gold)
+  }
+  panel(x-20,y-8,41,4,'#df7936');box(x-19,y-7,39,1,sun);
+  for(let d of [-1,1]){
+   box(x+d*19-1,y-10,3,4,ink);box(x+d*19,y-10,1,3,sun);
+   line(x,y-17,x+9*d,y-8,'#fff0a9');
+   panel(x+18*d-1,y-4,3,6,gold);dot(x+18*d,y+2,ink)
+  }
+  for(let i=-5;i<=5;i++){
+   const r=5-Math.abs(i);
+   box(x-r,y-10+i,2*r+1,1,'#633969');
+   if(r)box(x-r+1,y-10+i,2*r-1,1,r===1?white:gold);
+   if(r>2)box(x-r+2,y-10+i,2*r-3,1,i<0?'#d9ffff':'#51ecee')
+  }
+  const a=y+1+Math.round(Math.sin(t*3));
+  oval(x,a,4,4,'#45ecff77');box(x-3,a,7,1,white);box(x,a-4,1,9,white);box(x-1,a-1,3,3,'#ffffdf');
+  for(let i=0;i<6;i++){
+   const u=x+(i%2?1:-1)*(22+(i%3)*3),v=y-14+((i*9+Math.floor(t*5))%27);
+   box(u-1,v,3,1,sun);box(u,v-1,1,3,white);dot(u,v,'#fff')
+  }
+ }
  function landscape(n){
   seed=58;
   const H=depth(n),bg=board(width,H);g=bg.getContext('2d');
@@ -222,19 +287,20 @@ const Valley=(()=>{
   for(let i=0;i<5;i++)tree(161+25*i,78+(i%2)*5,i%3);
   lane(0,161,125,13);lane(115,81,13,H-92);lane(295,84,14,H-98);
   lane(302,133,104,11);lane(299,213,101,11);lane(344,80,17,60);
-  for(let i=0;i<Math.ceil(n/3);i++)lane(119,142+i*stride,184,10);
+  for(let i=1;i<Math.ceil(n/3);i++)lane(119,plot(i*3)[1]+22,184,10);
+  square();
   for(let i=0;i<Math.ceil(n/3)*3;i++){
    const [x,y]=plot(i);
    if(i>=n){bunch(x-5,y+7,9,leaves[0]);bunch(x+9,y+6,7,leaves[1]);rock(x,y+12,5)}
   }
-  for(let j=0;j<3;j++){fence(133+60*j,93,3);fence(136+60*j,H-15,3)}
+  for(let j=0;j<3;j++){fence(133+60*j,81,3);fence(136+60*j,H-7,3)}
   cave();farm();bridge();
   for(let i=0;i<100;i++){
    let y=90+rnd(H-90),x=rnd(2)?308+rnd(88):rnd(118);
    let [a,b]=stream(y);if((x<a||x>b)&&!(x>=46&&x<=116&&y<152))flower(x,y,[white,'#ffa035','#ff6476'][rnd(3)])
   }
   for(let i=0;i<50;i++){
-   let x=126+rnd(170),y=rnd(2)?H-13+rnd(12):83+rnd(6);flower(x,y,[white,'#ff8443','#f56371'][rnd(3)])
+   let x=126+rnd(170),y=rnd(2)?H-13+rnd(12):76+rnd(5);flower(x,y,[white,'#ff8443','#f56371'][rnd(3)])
   }
   for(let x of [2,397]){
    for(let y=90;y<H+16;y+=18){
@@ -410,6 +476,7 @@ const Valley=(()=>{
  function draw(){
   g=canvas.getContext('2d');g.drawImage(layer,0,0);
   const t=clock/1000;
+  wishingWell(t);
   water(t,canvas.height);blades(t);farmer(t*.92);worker(350,118,1,t*.87+.15);worker(344,186,2,t*.72+.05);angler(t);
   duck(66+8*Math.sin(t*.75),251+Math.sin(t*3));duck(51+7*Math.sin(t*.75-.2),257+Math.sin(t*3),true);
   for(let [i,c] of mill().slots.entries()){
@@ -446,5 +513,5 @@ const Valley=(()=>{
   if(last&&t-last<65)return;
   clock+=last?Math.min(120,t-last):0;last=t;draw()
  }
- return {plot,width,height,depth,icon,mount,frame,moving:()=>!still,toggle:()=>{still=!still;last=0}}
+ return {plot,well,width,height,depth,icon,mount,frame,moving:()=>!still,toggle:()=>{still=!still;last=0}}
 })();
