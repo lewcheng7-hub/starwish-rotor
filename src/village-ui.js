@@ -24,6 +24,7 @@ function millView(){
   <div class="townBar"><div class="townBrand">
    <svg viewBox="0 0 24 20" shape-rendering="crispEdges" aria-hidden="true"><path fill="#70b687" d="M0 19V16H2V13H4V10H6V7H8V4H10V1H13V4H15V7H17V10H19V13H21V16H24V19Z"/><path fill="#2a8271" d="M11 5H15V7H17V10H19V13H21V16H24V19H11Z"/><path fill="#fff2c6" d="M6 10V7H8V4H10V1H13V4H15V7H17V10H13V8H10V10Z"/><path fill="#ffbe51" d="M18 2H23V7H18Z"/><path fill="#bcd955" d="M0 15H7V17H16V15H21V13H24V20H0Z"/></svg>
    <h1>溪谷山庄</h1><span class="vStatus" data-status></span></div>
+   ${button('field','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 22 7v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10"/></svg>3D 演武场','woodBtn honey fieldButton')}
    ${button('animate',Valley.moving()?'动画：开':'动画：关','woodBtn animate')}<div class="resources">${stone}<b data-wallet></b><span>原石</span></div>
    ${button('guide',ico('help')+'<span>玩法</span>','woodBtn','山庄玩法')}
   </div>

@@ -22,15 +22,18 @@ def picture(name):
 
 def assemble():
     parts = text("index.template.html").split("@@BLOCK@@")
-    css = text("style.css") + "\n" + text("village.css")
+    css = text("style.css") + "\n" + text("village.css") + "\n" + text("trial.css")
     for name in ("sky.webp", "faces.webp"):
         css = css.replace("@@" + name + "@@", picture(name))
     data = json.loads(text("preset.json"))
     data["images"] = {k: picture(v) for k, v in data["images"].items()}
+    vendor = ROOT / "vendor"
+    three = (vendor / "three.min.js").read_text(encoding="utf-8")
+    detector = text("detector.js").replace("@@YUNET@@", (vendor / "yunet.json").read_text(encoding="ascii"))
     blocks = [
-        css, text("engine.js"), text("icons.js"),
+        css, three, detector, text("engine.js"), text("icons.js"),
         json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
-        text("preset.js"), text("ui.js"), text("photos.js"), "\n".join(text(f) for f in ("valley.js", "village-ui.js", "game.js"))
+        text("preset.js"), text("ui.js"), text("photos.js"), "\n".join(text(f) for f in ("valley.js", "village-ui.js", "heads.js", "terrain.js", "field.js", "trial.js", "game.js"))
     ]
     return (parts[0] + "".join(x + y for x, y in zip(blocks, parts[1:], strict=True))).encode("utf-8")
 

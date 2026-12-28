@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; worker-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#300d1d"><title>星愿手记 · 溪谷山庄 · 离线版</title>
 <style id="block2">@@BLOCK@@</style>
@@ -28,9 +28,12 @@
     </main>
     <footer><span>离线版 · 仅供娱乐</span><span id="sum"></span></footer>
   </div>
+  <section id="trial" aria-label="云谷演武场" hidden></section>
   <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
   <dialog id="result" aria-labelledby="resultTitle"></dialog>
   <div id="toast" role="status"></div>
+  <script id="three">@@BLOCK@@</script>
+  <script type="text/plain" id="head-detector">@@BLOCK@@</script>
   <script id="block3">@@BLOCK@@</script>
   <script id="block4">@@BLOCK@@</script>
   <script id="block5" type="application/json">@@BLOCK@@</script><script id="block6">@@BLOCK@@</script>

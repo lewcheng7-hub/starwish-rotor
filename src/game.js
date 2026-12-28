@@ -166,7 +166,7 @@ function tickUI(){
  updateRunner()
 }
 function updateRunner(){
- if(!displayMill)return;
+ if(!displayMill||Trial.visible())return;
  const fill=$('.season i');
  if(fill)fill.style.width=100*phase/millPeriod+'%';
  Valley.frame(performance.now(),active)
@@ -249,7 +249,7 @@ function startWheel(){
   if(now-writeAt>=1000){save();writeAt=now}
   tickUI()
  },150);
- function frame(t){if(displayMill&&active&&t-lastFrame>25){updateRunner();lastFrame=t}requestAnimationFrame(frame)}
+ function frame(t){if(displayMill&&!Trial.visible()&&active&&t-lastFrame>25){updateRunner();lastFrame=t}requestAnimationFrame(frame)}
  requestAnimationFrame(frame)
 }
 
@@ -338,6 +338,12 @@ function eventOp(op){
  const [id,arg]=op.split(':');
  if(['run','expand','keysUp','buySlot','slot','fit','unfit','wheel','pool','guide','trace','fuse','craft','forceCraft','allCraft','auto'].includes(id))return wheelOp(id,+arg);
  switch(id) {
+  case 'field':Trial.open();break;
+  case 'fieldExit':Trial.exit();break;
+  case 'cam':Trial.camera(arg);break;
+  case 'head':Trial.select(arg);break;
+  case 'headEdit':case 'headImport':Trial.edit(id==='headImport');break;
+  case 'outfit':Trial.uniform(+arg);break;
   case 'animate':Valley.toggle();setText('.animate',Valley.moving()?'动画：开':'动画：关');break;
   case 'album':album();break;case 'tab': if(E.pool[arg]&&arg!==state.tab){state.tab=arg;save();render()}break;
   case 'photos':photoStudio();break;
@@ -375,8 +381,9 @@ modal.addEventListener('cancel',e=>{e.preventDefault();closeModal()});
 result.addEventListener('cancel',e=>{e.preventDefault();if($('#result .scene'))eventOp('skipScene');else resultEnd()});
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&!e.repeat&&!displayMill&&!modal.open&&!result.open){
-  e.preventDefault();panel(true)
+ if(e.key==='Escape'&&!e.repeat&&!modal.open&&!result.open){
+  if(Trial.visible()){e.preventDefault();Trial.exit()}
+  else if(!displayMill){e.preventDefault();panel(true)}
  }
 });
 html('#logo',mark);
