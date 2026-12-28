@@ -1,10 +1,12 @@
 # 星愿手记 · 溪谷山庄 V2.6
 
-[2026 年 12 月 28 日开发记录 · V2.3 至 V2.6](docs/2026-12-28.md)
+[开发日志](CHANGELOG.md) · [角色技能速查](docs/characters.md) · [协作指南](CONTRIBUTING.md) · [开发手册](docs/开发手册.md)
+
+经营像素山庄，攒原石许愿，再带三名角色去云谷守桥。首关「三桥防线」有 15 波敌人，可以在每波之间调整词条组合。
 
 Windows x64 单窗口游戏。从 [play](play/) 运行「星愿手记_轮盘篇.exe」。需要 Microsoft Edge WebView2 运行时，F11 可切换全屏。此版本未签名。
 
-**仓库含真人照片和昵称，请保持私有。** EXE 包含预设照片，转发前请确认接收范围。
+**下一项开发任务**　[角色养成界面](docs/characters.md#next)。目前可在「三桥防线 → 调整编队」查看技能简介。
 
 从 V2.4 起仅维护 Windows EXE。旧网页版和局域网工具停留在 V2.3，不参与新版本的构建。EXE 延续旧版 Windows 存档目录和键名。仓库未包含玩家存档和个人换图。
 
@@ -57,4 +59,4 @@ node tests/defense.cjs
 node tests/battle-ui.cjs
 ~~~
 
-[开发手册](docs/开发手册.md) 列出了各模块入口、存档格式和回归检查。第三方许可与声明见 [desktop/Credits.txt](desktop/Credits.txt)。项目未授予公开分发照片或代码的许可。
+[开发手册](docs/开发手册.md) 列出了各模块入口、存档格式和回归检查。第三方许可与声明见 [desktop/Credits.txt](desktop/Credits.txt)。仓库和 EXE 包含预设真人照片与昵称。仓库公开不代表照片、昵称或项目代码获得了额外的授权。请勿提交个人存档和私人换图。
