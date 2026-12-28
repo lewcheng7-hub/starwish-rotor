@@ -16,7 +16,7 @@ function sharePage(){
  let wifi=lanCode&&location.protocol==='http:';
  let canSend=false;
  try{canSend=!!navigator.canShare?.({files:[offlineFile()]})}catch(e){}
- show('分享离线版','<div class="shareBox">'+(wifi?'<img alt="局域网二维码" src="data:image/png;base64,'+lanCode+'"><h3>同一网络扫码即玩</h3><input id="pageUrl" readonly aria-label="本地地址"><p class="hint">保持电脑分享窗口开启。网页加载完成后，断网也可以继续抽卡。</p>':'<h3>一份文件，随时开抽</h3>')+'<p class="note">把「星愿手记_轮盘篇.html」发给朋友。电脑双击打开，手机保存后用浏览器打开。若手机只能预览，请用电脑开启局域网扫码。</p><p class="hint">包含七张初始照片和轮盘和祈愿。个人记录、改名和后来换的照片只保存在当前浏览器。</p></div>',(canSend?backButton('send','发送文件'):'')+mainButton('copy','保存离线网页'));
+ show('分享离线版','<div class="shareBox">'+(wifi?'<img alt="局域网二维码" src="data:image/png;base64,'+lanCode+'"><h3>同一网络扫码即玩</h3><input id="pageUrl" readonly aria-label="本地地址"><p class="hint">保持电脑分享窗口开启。网页加载完成后，断网也可以继续抽卡。</p>':'<h3>一份文件，随时开抽</h3>')+'<p class="note">把「星愿手记_轮盘篇.html」发给朋友。电脑双击打开，手机保存后用浏览器打开。若手机只能预览，请用电脑开启局域网扫码。</p><p class="hint">包含七张初始照片、山庄和祈愿。个人记录、改名和后来换的照片只保存在当前浏览器。</p></div>',(canSend?backButton('send','发送文件'):'')+mainButton('copy','保存离线网页'));
  if(wifi){$('#pageUrl').value=location.href;$('#pageUrl').onclick=e=>e.target.select()}
 }
 function copyLink(){
@@ -27,18 +27,18 @@ async function sendLink(){
  try{await navigator.share({files:[offlineFile()],title:'星愿手记 · 至臻张子'})}
  catch(e){if(e.name!=='AbortError')tip('系统不支持发送网页，请先保存再转发。')}
 }
-const units=['凝露','折光','回响'], ranks=['铜','银','金'],tones=['#f1aa78','#daf1ff','#ffda68'];
+const units=['鱼档','集市','铁匠铺'], ranks=['铜','银','金'],tones=['#f1aa78','#daf1ff','#ffda68'];
 const amounts=[[.5,1.75,6],[1.01,1.04,1.16],[1.005,1.02,1.08],[1.025,1.09,1.34]];
-const kind=c=>Math.floor(c/3), rank=c=>c%3, label=c=>(c>=9?'星钥':units[kind(c)])+' · '+ranks[rank(c)];
+const kind=c=>Math.floor(c/3), rank=c=>c%3, label=c=>(c>=9?'地契':units[kind(c)])+' · '+ranks[rank(c)];
 const short=n=>Number(n.toFixed(4)).toLocaleString('zh-CN',{maximumFractionDigits:4});
-const effect=(c,wake=false)=>c<0?'空槽':c>=9?'扩槽材料':(kind(c)?'×':'+')+amounts[kind(c)+(wake&&kind(c)===2?1:0)][rank(c)];
+const effect=(c,wake=false)=>c<0?'空地':c>=9?'扩地材料':(kind(c)?'×':'+')+amounts[kind(c)+(wake&&kind(c)===2?1:0)][rank(c)];
 const applyBit=(n,c,prev)=>c<0?n:c<3?n+amounts[0][c]:n*amounts[kind(c)+(kind(c)===2&&kind(prev)===1?1:0)][rank(c)];
 function trail(list){let v=40;return list.map((c,i)=>v=applyBit(v,c,list[i-1]??-1))}
 const yieldOf=list=>Math.round(trail(list)[list.length-1]*1e4);
 const millPeriod=10000;
 function newMill(){return {money:1600e4,round:0,stock:[1,0,0,1,0,0,1,0,0,0,0,0],slots:[0,3,6,-1,-1,-1,-1,-1,-1]}}
 const mill=()=>state.mill;
-let chosen=3,displayMill=false,lastRound=0;
+let chosen=3,displayMill=false;
 
 function freeStock(m=mill()){
  const free=[...m.stock];for(let c of m.slots)if(c>=0)free[c]--;return free
@@ -80,29 +80,18 @@ function keyPile(s){
  const silver=s[10]+Math.floor(s[9]/3);
  return [s[9]%3,silver%3,s[11]+Math.floor(silver/3)]
 }
-function keyBar(m){
- const need=price(m),enough=m.stock[11]>=need;
- return '<div class="keys"><div class="keyHead"><b>星钥</b><small>已开 '+m.slots.length+' 格</small></div><div class="keyList">'+ranks.map((r,i)=>'<span title="'+r+'阶星钥" style="color:'+tones[i]+'">'+crystal(9+i)+r+' '+fmt(m.stock[9+i])+'</span>').join('')+'</div>'+button('expand','扩槽 · '+fmt(need)+' 金','metal '+(enough?'ready':''))+'</div>';
-}
 function expandPanel(){
  const m=mill(),cost=price(m),k=m.stock.slice(9),ok=k[2]>=cost;
  const possible=keyPile(m.stock)[2]-k[2],next=m.slots.length+1;
- const cond=ok?'本次扩槽后还剩 '+fmt(k[2]-cost)+' 枚金阶星钥。':('还差 '+fmt(cost-k[2])+' 枚金阶星钥。'+(possible?'现有材料可合成 '+fmt(possible)+' 枚。':'通过祈愿获得铜阶星钥。'));
- const cards=ranks.map((r,i)=>'<div style="color:'+tones[i]+'">'+crystal(i+9)+'<span>'+r+'阶星钥</span><b>'+fmt(k[i])+'</b></div>').join('');
- show('解锁第 '+next+' 格','<div class="keysOverview">'+cards+'</div><div class="step"><b>本次消耗</b><strong>'+fmt(cost)+' 枚金阶星钥</strong></div><div class="step"><span>下一格消耗</span><strong>'+fmt(cost*3)+' 枚金阶星钥</strong></div><p class="note">'+cond+'</p><p class="hint">3 铜合 1 银，3 银合 1 金。扩槽只消耗金阶星钥，解锁后永久生效。新增槽位接在轮盘末尾，按编号继续结算。</p>',backButton('close','返回')+(possible?backButton('keysUp','合成金钥 × '+fmt(possible)):'')+(ok?mainButton('buySlot:'+next,'消耗 '+fmt(cost)+' 金解锁'):!possible?mainButton('pool','前往祈愿'):''));
+ const cond=ok?'扩地后还剩 '+fmt(k[2]-cost)+' 张金契。':('还差 '+fmt(cost-k[2])+' 张金契。'+(possible?'现有地契可合成 '+fmt(possible)+' 张。':'通过祈愿获得铜阶地契。'));
+  const cards=ranks.map((r,i)=>'<div style="color:'+tones[i]+'">'+crystal(i+9)+'<span>'+r+'阶地契</span><b>'+fmt(k[i])+'</b></div>').join('');
+ show('开垦第 '+next+' 块地','<div class="keysOverview">'+cards+'</div><div class="step"><b>本次消耗</b><strong>'+fmt(cost)+' 张金契</strong></div><div class="step"><span>下次消耗</span><strong>'+fmt(cost*3)+' 张金契</strong></div><p class="note">'+cond+'</p><p class="hint">地契三合一，铜升银，银升金。扩地只消耗金契，新地块永久保留，按编号接在现有地块之后结算。</p>',backButton('close','返回')+(possible?backButton('keysUp','合成金契 × '+fmt(possible)):'')+(ok?mainButton('buySlot:'+next,'用 '+fmt(cost)+' 金契扩地'):!possible?mainButton('pool','前往祈愿'):''));
 }
 function buySlot(m,next){
  const cost=price(m);
  if(next!==m.slots.length+1||!Number.isSafeInteger(cost)||m.stock[11]<cost)return false;
  m.stock[11]-=cost;
  m.slots.push(-1);return true
-}
-function newStrip(m){
- if(m.slots.length===baseSlots)return '';
- return '<div class="extraRow"><span>扩展槽</span>'+m.slots.slice(baseSlots).map((c,j)=>{
-  const i=j+baseSlots,boost=kind(c)===2&&kind(m.slots[i-1])===1;
-  return '<button class="extraSlot '+(i===chosen?'sel ':'')+(boost?'lit':'')+'" style="--edge:'+(c<0?'#689099':tones[rank(c)])+'" data-op="slot:'+i+'" title="'+(c<0?'选择空槽':label(c)+' · 右键卸下')+'"><i>'+(i+1)+'</i>'+(c<0?'<span>＋</span>':crystal(c)+'<small>'+effect(c,boost)+'</small>')+'</button>'
- }).join('')+'</div>'
 }
 function unloadAt(e){
  const target=e.target.closest('#mill [data-op^="slot:"]');
@@ -115,46 +104,6 @@ function unloadAt(e){
 document.addEventListener('contextmenu',unloadAt);
 document.addEventListener('keydown',e=>{if(e.key==='Delete'&&!e.repeat)unloadAt(e)});
 
-function crystal(c){
- const hue=['#39e7eb','#82aaff','#c990ff','#79cffc'][kind(c)],edge=tones[rank(c)];
- const shapes=[
- '<path d="M32 8Q25 21 16 31Q5 53 32 57Q59 53 48 31Z"/><path d="M32 13L23 39L32 53L40 39Z" fill="#cffeff"/><path d="M16 34L23 39L32 53L17 46Z" fill="#147b92"/>',
- '<path d="M32 6L54 23L46 48L32 58L18 48L10 23Z"/><path d="M32 6L22 25L32 58L43 25Z" fill="#d1eeff"/><path d="M10 23L22 25L32 58L18 48Z" fill="#3855a8"/><path d="M32 6L43 25L54 23L32 28Z" fill="#f4fcff"/>',
- '<path d="M32 6L51 18L56 37L39 56L19 53L8 34L16 15ZM32 20L22 26L21 38L31 45L42 39L44 27Z" fill-rule="evenodd"/><path d="M32 6L32 20L44 27L51 18ZM8 34L21 38L31 45L19 53Z" fill="#f7dfff"/><path d="M32 25L38 32L32 39L26 32Z" fill="#fff"/>'
- ,'<path d="M32 4L50 14L50 32L38 40V47H46V54H38V60H26V40L14 32V14ZM32 14L24 22L32 30L40 22Z" fill-rule="evenodd"/><path d="M32 4L14 14L24 22ZM32 30L40 22L50 32L38 40L32 51Z" fill="#e0fbff"/><path d="M14 14L24 22L32 30L26 40L14 32Z" fill="#3579b2"/>'
- ];
- return '<svg viewBox="0 0 64 64" class="crystal" aria-hidden="true"><g fill="'+hue+'" stroke="#f4ffff" stroke-opacity=".53" stroke-width=".9">'+shapes[kind(c)]+'</g><g stroke="'+edge+'" stroke-width="3" fill="none"><path d="M7 42L14 54L25 59M57 42L50 54L39 59"/></g>'+[0,1,2].slice(0,rank(c)+1).map((i)=>'<path fill="'+edge+'" d="M'+(32+(i-rank(c)/2)*9)+' 52l4 5-4 5-4-5Z"/>').join('')+'</svg>'
-}
-function dial(){
- let ticks='';
- for(let i=0;i<90;i++)ticks+='<path transform="rotate('+i*4+' 250 250)" d="M250 15v'+(i%10?6:16)+'" stroke="'+(i%10?'#89b5ce':'#ffdb92')+'" opacity="'+(i%10?.5:1)+'"/>';
- return '<svg viewBox="0 0 500 500" class="engrave"><g fill="none" stroke="#8eb1c2" stroke-opacity=".35"><circle cx="250" cy="250" r="241"/><circle cx="250" cy="250" r="222"/><circle cx="250" cy="250" r="180" stroke="#ffe8b5"/><circle cx="250" cy="250" r="139" stroke-dasharray="2 5"/><circle cx="250" cy="250" r="122"/>'+Array.from({length:9},(_,i)=>'<path transform="rotate('+i*40+' 250 250)" d="M250 70L365.7 112.1L250 70L312 163Z" opacity=".4"/>').join('')+'</g>'+ticks+'</svg>'
-}
-function cycleHint(){
- let m=mill();
- if(!group().n)return '先去角色祈愿完成首个十连，获得更多组件。';
- if(m.stock.some((v,j)=>rank(j)<2&&v>=3))return '有组件可以三合一。点「三合一」预览收益。';
- if(freeStock().some(v=>v>0)&&m.slots.includes(-1))return '还有空槽。点选槽位，再点下方组件装配。';
- if(!m.stock.some((v,j)=>rank(j)===2&&v>0))return '集齐 3 枚同类银阶，合出首枚金阶组件。';
- return '已获得金阶组件。把回响紧接在折光后试试。'
-}
-function millView(){
- const m=mill(),value=yieldOf(m.slots)/1e4,free=freeStock(),piece=m.slots[chosen],after=trail(m.slots);
- let spots=m.slots.slice(0,baseSlots).map((c,i)=>{
- let rad=i*Math.PI*2/9,wake=kind(c)===2&&kind(m.slots[i-1])===1;
- return '<button class="socket '+(i===chosen?'sel ':'')+(c>=0?'full ':'')+(wake?'lit':'')+'" data-op="slot:'+i+'" style="left:'+(50+36*Math.sin(rad))+'%;top:'+(50-36*Math.cos(rad))+'%;--edge:'+(c<0?'#567486':tones[rank(c)])+'" title="'+(c<0?'选择空槽':label(c)+' · 右键卸下')+'" aria-label="槽位 '+(i+1)+' '+(c<0?'空':label(c))+'"><i>'+(i+1)+'</i>'+(c<0?'<em>＋</em>':crystal(c)+'<small>'+effect(c,wake)+'</small>')+'</button>'
- }).join('');
- const inv=units.map((u,k)=>'<div class="bin"><div><b>'+u+'</b><small>'+['固定增加','乘以倍率','接折光增强'][k]+'</small></div>'+[0,1,2].map(t=>{
- const c=k*3+t,available=free[c],own=m.stock[c];
- return '<button data-op="fit:'+c+'" class="ore '+(available?'':'dim')+'" title="'+label(c)+'，总计 '+own+' 枚" style="--edge:'+tones[t]+'">'+crystal(c)+'<span>'+effect(c,kind(m.slots[chosen-1])===1)+'</span><i>'+available+'</i></button>'
- }).join('')+'</div>').join('');
- const n=m.stock.reduce((a,b,i)=>a+(rank(i)<2?Math.floor(b/3):0),0);
- const el=$('#mill');
- const links=m.slots.slice(0,baseSlots).map((c,i)=>kind(c)===2&&kind(m.slots[i-1])===1?'<path transform="rotate('+((i-1)*40)+' 250 250)" d="M250 70A180 180 0 0 1 365.7 112.1" stroke="#81fff0" stroke-width="4" fill="none"/>':'').join('');
- const deadline='<div class="deadlines"><div>单抽 <b data-eta="160"></b></div><div>十连 <b data-eta="1600"></b></div><div class="meter"><div></div></div></div>';
- el.innerHTML='<div class="forge"><div class="skyline"><div class="orbitTitle"><b>星愿轮盘</b>'+button('guide',ico('help'),'','轮盘说明')+'</div><div class="wallet">'+stone+'<strong data-wallet></strong><span>原石</span></div></div><div class="machine"><div class="disk">'+dial().replace('</svg>',links+'</svg>')+'<div class="runner"></div>'+spots+'<div class="hub"><small>每圈产出</small><strong>'+short(value)+'</strong><span>原石 / 10 秒</span><button data-op="trace">查看计算</button></div><div id="flyNum"></div></div><div class="velocity"><span>基础 <b>40</b></span><span>增产 <b>+'+short((value/40-1)*100)+'%</b></span><span>每分钟 <b>'+short(value*6)+'</b></span></div>'+deadline+newStrip(m)+'</div><div class="cabinet"><div class="rackTitle"><h2>蓝色组件</h2>'+button('fuse','三合一'+(n?' · '+n:''),'metal')+'</div><div class="caption">'+cycleHint()+'</div><div class="bin titles"><div>闲置数量</div>'+ranks.map((r,i)=>'<div style="color:'+tones[i]+'">'+r+'阶</div>').join('')+'</div>'+inv+keyBar(m)+'<div class="selected"><div><b>槽位 '+(chosen+1)+'　'+(piece<0?'待装配':label(piece))+'</b><small>'+(piece<0?'左键选槽装配，右键点击已装组件卸下。':'经过此槽产出 '+short(after[chosen])+'，右键可卸下。')+'</small></div>'+(piece<0?'':button('unfit','卸下','bare'))+'</div><div class="forgeActions">'+button('auto','一键排布','plain')+button('pool','前往祈愿　<span data-count></span>','mainGold')+'</div></div></div>';
- workshopLayout();tickUI();
-}
 function smartCraft(m){
  // Compare no fusion, copper only and both tiers for each family.
  let best=-1,least=Infinity,chosen;
@@ -172,39 +121,23 @@ function smartCraft(m){
 }
 function previewCraft(c){
  const m=mill(), copy={stock:[...m.stock],slots:[...m.slots]};
- if(c>=0&&!combine(copy,c))return '还差 '+(3-copy.stock[c])+' 枚';
- if(c>=9)return c===9?'可继续合成金阶':'可用于解锁槽位';
+ if(c>=0&&!combine(copy,c))return '还差 '+(3-copy.stock[c])+(c>=9?' 张':' 座');
+ if(c>=9)return c===9?'可继续合成金阶':'可用于开垦新地';
  if(c<0)Object.assign(copy,smartCraft(m));
  const delta=yieldOf(copy.slots)-yieldOf(m.slots);
- return delta?'每圈 '+(delta>0?'+':'')+short(delta/1e4):'当前产量不变'
+ return delta?'每 10 秒 '+(delta>0?'+':'')+short(delta/1e4):'当前产量不变'
 }
 function fusePanel(){
- const m=mill();let body='<p class="note">同类、同阶的 3 枚合成 1 枚。优先使用闲置组件，若用到已装配的组件，新件会放回原槽。金阶为最高阶。单次合成预览按原槽计算，智能合成会重排并跳过减产方案。</p>';
- for(let c=0;c<12;c++)if(rank(c)<2)body+='<div class="fusion">'+crystal(c)+'<div><b>'+label(c)+(c>=9?'':'　'+effect(c))+'</b><small>合成'+ranks[rank(c)+1]+'阶'+(c>=9?'星钥':'　'+effect(c+1))+'</small><small class="diff">'+previewCraft(c)+'</small></div><button data-op="craft:'+c+'" '+(m.stock[c]<3?'disabled':'')+'>'+m.stock[c]+' / 3　合成</button></div>';
+ const scroll=modal.querySelector('.fusion')?modal.querySelector('.scroll').scrollTop:0;
+ const m=mill();let body='<p class="note">3 个同类同阶物品升 1 阶，最高金阶。先用库存，再用地上的建筑。用到已建建筑时，新店留在原地。智能合成会重排布局，跳过减产方案。</p>';
+ for(let c=0;c<12;c++)if(rank(c)<2)body+='<div class="fusion">'+crystal(c)+'<div><b>'+label(c)+(c>=9?'':'　'+effect(c))+'</b><small>合成'+ranks[rank(c)+1]+'阶'+(c>=9?'地契':'　'+effect(c+1))+'</small><small class="diff">'+previewCraft(c)+'</small></div><button data-op="craft:'+c+'" '+(m.stock[c]<3?'disabled':'')+'>'+m.stock[c]+' / 3　合成</button></div>';
  const any=m.stock.some((n,i)=>rank(i)<2&&n>=3);
- show('组件合成',body,any?mainButton('allCraft','智能合成 · '+previewCraft(-1)):mainButton('close','返回'));
+ show('建筑与地契 · 三合一',body,any?mainButton('allCraft','智能合成 · '+previewCraft(-1)):mainButton('close','返回'));
+ modal.querySelector('.scroll').scrollTop=scroll;
 }
 function tracePanel(){
  let m=mill(),values=trail(m.slots);
- show('每圈产出明细','<p class="note">基础 40 原石，从 1 号位开始顺时针结算。中间值保留精度，最终四舍五入至四位小数。</p>'+m.slots.map((c,i)=>'<div class="step"><span>'+(i+1)+'　'+(c<0?'空槽':label(c))+'</span><b>'+(c<0?'—':effect(c,kind(m.slots[i-1])===1))+'</b><strong>'+short(values[i])+'</strong></div>').join(''),mainButton('close','知道了'))
-}
-function guide(){
- show('轮盘怎么玩','<div class="rules"><h3>先来一次十连</h3><p>初始赠送 1,600 原石，另有 3 枚铜阶组件已经装好。工坊默认待机。点击开始后，每 10 秒转一圈，按当前产速持续入账。暂停或关闭工坊就停止产出，最小化可继续运行。关闭游戏不产生离线收益。</p><h3>从 1 号位顺时针计算</h3><p>凝露先加原石，折光再乘倍率。回响紧跟在折光后，铜、银、金阶的倍率分别增强到 ×1.025、×1.09、×1.34。扩展槽从第 10 格开始，接在第 9 格后结算。最后一格与第 1 格不相连。</p><p>例如开局一圈为 (40 + 0.5) × 1.01 × 1.025 ≈ 41.9276 原石。</p><h3>解锁更多嵌套格</h3><p>三星物品中有 25% 为铜阶星钥。3 铜合 1 银，3 银合 1 金。第 10、11、12 格分别消耗 1、3、9 枚金阶星钥，此后每格价格翻三倍。智能合成会升级星钥，扩槽需手动确认。</p><h3>试试不同排列</h3><p>点一个槽位，再点库存装配。右键点击已装配的组件即可卸下，或用一键排布自动求出当前最高产量。三枚同类同阶组件合成更高一阶，智能合成会比较不同升级方案，保留更高产量的组合。</p><p>进度自动保存在本机。启动游戏后需手动开启工坊。</p></div>',mainButton('close','开始运转'))
-}
-function workshopLayout(){
- const m=mill(),value=yieldOf(m.slots)/1e4;
- const head='<div class="studioTop"><div class="labName">'+mark+'<div><h1>资源工坊</h1><small>星愿手记 · 原石生产</small></div></div><div class="balance">'+stone+'<div><small>原石余额</small><b data-wallet></b></div>'+button('guide',ico('help')+'玩法说明','returnGame')+'</div></div>';
- const motion='<div class="controlDeck"><button class="power" data-op="run"><svg viewBox="0 0 24 24" width="19" height="19"><path class="play" fill="currentColor" d="M6 3L21 12 6 21Z"/><path class="pause" fill="currentColor" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg><span data-run>开始</span></button><div data-hint></div></div>';
- const stats='<div class="labStats"><div><small>实时产速</small><strong data-rate>0.00</strong> / 秒</div><div><small>本次累计</small><strong data-session>0.00</strong></div><div><small>运行时间</small><strong data-time>00:00:00</strong></div></div>';
- const root=$('#mill'),forge=root.querySelector('.forge');
- forge.querySelector('.skyline').outerHTML=head;
- forge.querySelector('.disk').insertAdjacentHTML('afterend',motion);
- const hub=forge.querySelector('.hub');
- hub.innerHTML='<div class="pilot"><i></i><b data-status>待启动</b></div><strong>'+short(value)+'</strong><span>原石 / 10 秒</span>'+button('trace','产出明细','detail');
- forge.querySelector('.velocity').outerHTML=stats;
- forge.querySelector('.rackTitle h2').textContent='组件装配';
- forge.querySelector('.forgeActions').innerHTML=button('auto','一键排布','plain')+button('pool','前往祈愿　<span data-count></span>','mainGold');
- forge.querySelector('.rackTitle').insertAdjacentHTML('afterend','<div class="boostRow"><span>基础产量　40</span><span>组件增产　<b>+'+short((value/40-1)*100)+'%</b></span></div>');
+ show('每 10 秒产出明细','<p class="note">基础 40 原石，从 1 号地开始按编号结算。中间值保留精度，最终四舍五入至四位小数。</p>'+m.slots.map((c,i)=>'<div class="step"><span>'+(i+1)+'　'+(c<0?'空地':label(c))+'</span><b>'+(c<0?'—':effect(c,kind(m.slots[i-1])===1))+'</b><strong>'+short(values[i])+'</strong></div>').join(''),mainButton('close','知道了'))
 }
 const bridge=window.chrome?.webview;
 let remote=null,connected=false,active=false,hasStarted=false,phase=0,earned=0,startedAt=0,residual=0,writeAt=0,receivedAt=0,lastFrame=0;
@@ -261,20 +194,20 @@ function tickUI(){
  document.body.classList.toggle('producing',active);
  if(!displayMill)return;
  setText('[data-run]',active?'暂停':hasStarted?'继续':'开始');
- setText('[data-status]',active?'运转中':hasStarted?'已暂停':'待启动');
+ setText('[data-status]',active?'开工中':hasStarted?'已暂停':'待启动');
  setText('[data-session]',(earned/1e4).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}));
  setText('[data-time]',duration((m.round-baseRound)*millPeriod+phase));
  setText('[data-rate]',(active?rate:0).toFixed(2));
- setText('[data-hint]',active?'最小化后继续产出，关闭工坊即暂停。':hasStarted?'产出已暂停，点击继续恢复计时。':'点击开始后，原石才会累积。');
- const meter=$('.meter div');if(meter)meter.style.width=Math.min(100,m.money/160000)+'%';
+ setText('[data-hint]',active?'每 10 秒 '+short(rate*10)+' 原石 · 增产 '+short((rate/4-1)*100)+'%':hasStarted?'产出已暂停，点击继续恢复计时。':'点击开始，村民才会开工。');
  document.querySelectorAll('[data-eta]').forEach(e=>{const t=progressText(Number(e.dataset.eta));if(e.textContent!==t)e.textContent=t});
  const run=$('[data-op="run"]');if(run)run.setAttribute('aria-label',active?'暂停':hasStarted?'继续':'开始');
  updateRunner()
 }
 function updateRunner(){
  if(!displayMill)return;
- const hand=$('.runner');
- if(hand)hand.style.transform='rotate('+(progress()/millPeriod*360)+'deg)'
+ const fill=$('.season i');
+ if(fill)fill.style.width=100*progress()/millPeriod+'%';
+ Valley.frame(performance.now(),active)
 }
 let baseRound=0;
 function panel(show){
@@ -288,7 +221,7 @@ function openWorkshop(){
  if(bridge){post('open');return}
  if(remote&&!remote.closed){remote.focus();return}
  const page=new URL(location.href);page.hash='resource';
- remote=window.open(page.href,'_blank','popup,width=1110,height=770,resizable=yes');
+ remote=window.open(page.href,'_blank','popup,width=1180,height=800,resizable=yes');
  if(!remote){docked=true;panel(true)}
 }
 function stopWorkshop(){
@@ -302,7 +235,7 @@ function handleCommand(action,c,index){
  if(action==='run'){
   setActive(!active)
  }else if(action==='fit'){
-  if(!Number.isInteger(c)||c<0||c>8||freeStock()[c]<1)return notify('notice','没有闲置组件，请先祈愿或卸下已装组件。');
+  if(!Number.isInteger(c)||c<0||c>8||freeStock()[c]<1)return notify('notice','仓库里没有这栋建筑，请先祈愿或收回已建建筑。');
   m.slots[chosen]=c;
   for(let d=1;d<m.slots.length;d++)if(m.slots[(chosen+d)%m.slots.length]===-1){chosen=(chosen+d)%m.slots.length;break}
  }else if(action==='unfit'){
@@ -310,8 +243,8 @@ function handleCommand(action,c,index){
  }else if(action==='keysUp'){
   m.stock.splice(9,3,...keyPile(m.stock))
  }else if(action==='buySlot'){
-  if(!buySlot(m,c))return notify('notice','金阶星钥不足或槽位已解锁。');
-  chosen=m.slots.length-1;msg='已解锁第 '+m.slots.length+' 格'
+  if(!buySlot(m,c))return notify('notice','金契不足或地块已解锁。');
+  chosen=m.slots.length-1;msg='已开垦第 '+m.slots.length+' 块地'
  }else if(action==='craft'||action==='forceCraft'){
   if(!Number.isInteger(c)||!combine(m,c))return;
   msg='已合成'+label(c+1)
@@ -319,11 +252,12 @@ function handleCommand(action,c,index){
  else if(action==='auto')m.slots=plan(m);
  else return;
  const diff=yieldOf(m.slots)-before;
- if(action!=='run'&&!msg)msg=diff?'每圈 '+(diff>0?'+':'')+short(diff/1e4)+' 原石':'每圈产出 '+short(before/1e4)+' 原石';
+ if(action!=='run'&&!msg)msg=diff?'每 10 秒 '+(diff>0?'+':'')+short(diff/1e4)+' 原石':'每 10 秒产出 '+short(before/1e4)+' 原石';
  save();tickUI();
  if(docked)applyResult(action,msg);else notify(action,msg)
 }
 function applyResult(action,msg){
+ if(action==='buySlot')chosen=mill().slots.length-1;
  if(action!=='run'&&action!=='notice')millView();
  if(action==='allCraft'||action==='buySlot')closeModal();
  if(action==='craft'||action==='forceCraft')fusePanel();
@@ -347,7 +281,7 @@ function receive(data){
  }
  if(data==='ready'){connected=true;syncMill();notify('ready');return}
  if(data==='closed'){stopWorkshop();return}
- if(data==='unavailable'){stopWorkshop();tip('工坊窗口启动失败，请重新打开。');return}
+ if(data==='unavailable'){stopWorkshop();tip('山庄窗口启动失败，请重新打开。');return}
  if(!connected||!data.startsWith('op:'))return;
  const [,op,c,i]=data.split(':');handleCommand(op,Number(c),Number(i))
 }
@@ -364,12 +298,16 @@ function wheelOp(id,c){
  if(id==='expand')return expandPanel();
  if(id==='fuse')return fusePanel();
  if(id==='slot'){chosen=c;millView();return}
- if(id==='fit'&&freeStock()[c]<1)return tip('没有闲置的'+label(c)+'，请先祈愿或卸下已装组件。');
- if(id==='craft'&&previewCraft(c).includes('每圈 -'))return show('合成后产量会降低','这次合成将使'+previewCraft(c)+' 原石。合成后无法拆分。',backButton('fuse','返回')+mainButton('forceCraft:'+c,'继续合成'));
+ if(id==='fit'&&freeStock()[c]<1)return tip('仓库里没有'+label(c)+'，请先祈愿或收回已建建筑。');
+ if(id==='craft'&&previewCraft(c).includes('每 10 秒 -'))return show('合成后产量会降低','这次合成将使'+previewCraft(c)+' 原石。合成后无法拆分。',backButton('fuse','返回')+mainButton('forceCraft:'+c,'继续合成'));
  if(asChild)post('op:'+id+':'+c+':'+chosen);
  else if(docked)handleCommand(id,c,chosen)
 }
 function startWheel(){
+ // Upgrade only default item names. Keep personal names, draw history and slot IDs unchanged.
+ ['凝露','折光','回响','星钥'].forEach((old,i)=>{
+  if(state.names['t'+i]===old)state.names['t'+i]=E.roster['t'+i]
+ });
  if(!state.mill)state.mill=newMill();
  while(mill().stock.length<12)mill().stock.push(0);
  delete mill().stamp;
@@ -379,7 +317,7 @@ function startWheel(){
   if((e.origin===location.origin||location.protocol==="file:"&&e.origin==="null")&&e.source&&e.source===(asChild?window.opener:remote))receive(e.data)
  });
  if(asChild){
-  document.title='星愿手记 · 资源工坊';$('#app').classList.add('working','booting');
+  document.title='星愿手记 · 溪谷山庄';$('#app').classList.add('working','booting');
   post('ready');
   if(!bridge)window.addEventListener('pagehide',()=>post('closed'));
   setInterval(()=>{if(!bridge&&(!window.opener||window.opener.closed))window.close()},550)
@@ -420,12 +358,12 @@ function exportCSV(){
  const rows=state.groups[histGroup].log;
  if(!rows.length)return tip('当前池暂无记录。');
  const field=x=>'"'+String(x).replace(/^[\s]*[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
- const csv=['序号,祈愿池,物品名称,类型,星级,出金抽数,说明,池内累计个数',...rows.map(r=>[r.no,E.pool[r.t].title,r.name,E.isHero(r.id)?'角色':r.id==='t3'?'扩槽材料':'蓝色组件',r.star,r.step||'',r.tag,r.copy].map(field).join(','))].join('\r\n');
+ const csv=['序号,祈愿池,物品名称,类型,星级,出金抽数,说明,池内累计个数',...rows.map(r=>[r.no,E.pool[r.t].title,r.name,E.isHero(r.id)?'角色':r.id==='t3'?'扩地材料':'山庄建筑',r.star,r.step||'',r.tag,r.copy].map(field).join(','))].join('\r\n');
  const anchor=document.createElement('a'),url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8;'}));
  anchor.href=url;anchor.download='星愿手记-'+E.titles[histGroup]+'.csv';modal.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),45000);
 }
 function rules(){
- show('祈愿规则','<div class="rules"><h3>每次消耗 160 原石</h3><p>单抽、十连和批量祈愿按实际抽数扣除，资源不足时不会扣款。预算试算不消耗原石。</p><h3>三星 · 轮盘组件</h3><p>凝露、折光、回响、星钥各占三星掉落的 25%，均从铜阶开始。只有金阶星钥能解锁扩展槽，前三次分别消耗 1、3、9 枚，之后逐格翻三倍。</p><h3>四星 · 好友角色</h3><p>基础概率 5.1%，每 10 抽内至少一件四星或以上。四星有一半概率获得本期三位 UP 之一，否则为普通张子或狗。未中 UP 后的下一个四星必为 UP。</p><h3>五星 · 好友角色</h3><p>基础概率 0.6%，第 74 抽起递增，最多 90 抽必出。保留原版小保底与捕获明光，未中至臻张子时获得西服张子，下一次五星必为 UP。角色暂时只收录进图鉴。</p><p>本次出金概率约为 '+(100*E.fiveChance('a',group().p5)).toFixed(2)+'%。</p></div>',backButton('guide','轮盘玩法')+mainButton('close','知道了'))
+ show('祈愿规则','<div class="rules"><h3>每次消耗 160 原石</h3><p>单抽、十连和批量祈愿按实际抽数扣除，资源不足时不会扣款。预算试算不消耗原石。</p><h3>三星 · 山庄建设</h3><p>鱼档、集市、铁匠铺、地契各占三星掉落的 25%，均从铜阶开始。同类同阶可三合一。扩地只消耗金契，前三次分别消耗 1、3、9 张，之后每次翻三倍。</p><h3>四星 · 好友角色</h3><p>基础概率 5.1%，每 10 抽内至少一件四星或以上。四星有一半概率获得本期三位 UP 之一，否则为普通张子或狗。未中 UP 后的下一个四星必为 UP。</p><h3>五星 · 好友角色</h3><p>基础概率 0.6%，第 74 抽起递增，最多 90 抽必出。保留原版小保底与捕获明光，未中至臻张子时获得西服张子，下一次五星必为 UP。角色暂时只收录进图鉴。</p><p>本次出金概率约为 '+(100*E.fiveChance('a',group().p5)).toFixed(2)+'%。</p></div>',backButton('guide','山庄玩法')+mainButton('close','知道了'))
 }
 function makeDust(where,n){
  let bits='';for(let i=0;i<n;i++)bits+=`<i class="${i%9===0?'big':''}" style="left:${(i*77.1727)%100}%;top:${(i*47.36+1.8)%100}%;animation-delay:-${i%17/2}s"></i>`;where.innerHTML=bits;
@@ -434,7 +372,7 @@ function resultEnd(){
  clearTimeout(activeTimer);result.close();result.replaceChildren();
 }
 function card(r,i){
- const type=E.isHero(r.id)?'角色':r.id==='t3'?'扩槽材料':'铜阶组件',meta=r.star===5?'第 '+r.step+' 抽出金':type;
+ const type=E.isHero(r.id)?'角色':r.id==='t3'?'扩地材料':'铜阶建筑',meta=r.star===5?'第 '+r.step+' 抽出金':type;
  return `<article class="reward s${r.star}" style="--delay:${state.skip?0:i*52}ms"><div class="badge">${r.tag||type}</div>
  <div class="reward-art">${art(r.id)}</div>${stars(r.star)}<strong>${esc(r.name)}</strong>
  <small>${r.star===5?meta:r.copy===1?'首次获得':'累计 ×'+r.copy}</small></article>`;
@@ -454,7 +392,7 @@ function renderPull(rows,bulk=false,want=0){
  const foot=bulk?button('history','查看记录','muted')+mainButton('batch','继续批量祈愿'):drawBtn(n,true);
  const stage=()=>{
   result.innerHTML=`<div class="outcome ${state.skip?'instant':''}"><div class="r-title"><small>${E.pool[t].title}</small><h2 id="resultTitle">${ico('spark')}${title}${ico('spark')}</h2>${motto?'<p>'+motto+'</p>':''}</div>
-   ${cards}<div class="r-end"><div class="costLine"><button data-op="wheel">工坊 · 新增 ${three} 枚</button><span>余额 <b data-wallet></b></span><span data-count></span></div><p>五星已垫 ${g.p5} / ${E.cap(t)}　·　最多 ${E.cap(t)-g.p5} 抽出金</p><div>${button('done','返回卡池','muted')}${foot}</div></div>
+   ${cards}<div class="r-end"><div class="costLine"><button data-op="wheel">山庄 · 新增 ${three} 件</button><span>余额 <b data-wallet></b></span><span data-count></span></div><p>五星已垫 ${g.p5} / ${E.cap(t)}　·　最多 ${E.cap(t)-g.p5} 抽出金</p><div>${button('done','返回卡池','muted')}${foot}</div></div>
    ${button('done',ico('close'),'smallcircle exit','返回卡池')}</div>`;
   result.scrollTop=0;tickUI();
   $('[data-op="done"]').focus({preventScroll:true});
@@ -472,7 +410,7 @@ function pull(n,bulk=false,until=0){
  clearTimeout(activeTimer);if(modal.open)closeModal();
  syncMill();
  const can=Math.floor(mill().money/1600000);
- if(can<n&&!until||can===0){save();tickUI();if(result.open)resultEnd();openWorkshop();return tip('原石不足，当前可抽 '+can+' 次，请在资源工坊点击开始。')}
+ if(can<n&&!until||can===0){save();tickUI();if(result.open)resultEnd();openWorkshop();return tip('原石不足，当前可抽 '+can+' 次，请在溪谷山庄点击开始。')}
  const rows=E.batch(state,state.tab,Math.min(n,can),until);
  mill().money-=rows.length*1600000;
  for(const row of rows)if(row.star===3)mill().stock[Number(row.id.slice(1))*3]++;
@@ -482,6 +420,7 @@ function eventOp(op){
  const [id,arg]=op.split(':');
  if(['run','expand','keysUp','buySlot','slot','fit','unfit','wheel','pool','guide','trace','fuse','craft','forceCraft','allCraft','auto'].includes(id))return wheelOp(id,+arg);
  switch(id) {
+  case 'animate':Valley.toggle();setText('.animate',Valley.moving()?'动画：开':'动画：关');break;
   case 'album':album();break;case 'share':sharePage();break;case 'copy':copyLink();break;case 'send':sendLink();break;case 'tab': if(E.pool[arg]&&arg!==state.tab){state.tab=arg;save();render()}break;
   case 'photos':photoStudio();break;
   case 'portrait':photoStudio(arg);break;

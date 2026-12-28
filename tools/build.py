@@ -22,7 +22,7 @@ def picture(name):
 
 def assemble():
     parts = text("index.template.html").split("@@BLOCK@@")
-    css = text("style.css")
+    css = text("style.css") + "\n" + text("village.css")
     for name in ("sky.webp", "faces.webp"):
         css = css.replace("@@" + name + "@@", picture(name))
     data = json.loads(text("preset.json"))
@@ -31,7 +31,7 @@ def assemble():
         json.dumps(parts, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c"),
         css, text("engine.js"), text("icons.js"),
         json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"),
-        text("preset.js"), text("ui.js"), text("photos.js"), text("game.js")
+        text("preset.js"), text("ui.js"), text("photos.js"), "\n".join(text(f) for f in ("valley.js", "village-ui.js", "game.js"))
     ]
     return (parts[0] + "".join(x + y for x, y in zip(blocks, parts[1:], strict=True))).encode("utf-8")
 

@@ -53,7 +53,7 @@ function render(){
  const pic=photos.get('bg-'+t),sky=$('.sky');
  sky.style.backgroundImage=pic?'url("'+pic+'")':'';
  sky.classList.toggle('custom',!!pic); $('#app').classList.toggle('wedding',t==='a'&&!storedPictures.has('bg-a'));
- html('#tabs',['角色祈愿','好友图鉴','祈愿记录',ico('path')+'资源工坊'].map((n,i)=>`<button data-op="${['pool','album','history','wheel'][i]}" aria-pressed="${i===0}">${n}</button>`).join(''));
+ html('#tabs',['角色祈愿','好友图鉴','祈愿记录',ico('path')+'溪谷山庄'].map((n,i)=>`<button data-op="${['pool','album','history','wheel'][i]}" aria-pressed="${i===0}">${n}</button>`).join(''));
  let label=hero||t==='c'?name(target):t==='w'?(g.path?name(g.path):'星铸双辉'):'星海相逢';
  const len=Array.from(hero||t==='c'||(t==='w'&&g.path)?state.names[target]:label).length;
  const english=t==='a'&&state.names.a===E.roster.a?'Astra':t==='b'&&state.names.b===E.roster.b?'Elio':'';
@@ -74,7 +74,7 @@ function render(){
  html('#pitybar','<i style="width:'+100*g.p5/E.cap(t)+'%"></i>');
  html('#status',`<span class="mode">${ico('spark')}${mode}</span><span>最多 ${E.cap(t)-g.p5} 抽出金</span><span>四星已垫 ${g.p4}</span>`);
  html('#options',btn('budget','calc','预算试算')+btn('batch','batch','批量祈愿')+check('fast',state.skip,'跳过动画'));
- html('#draw',drawBtn(1)+drawBtn(10));if(!$('#hold'))$('#options').insertAdjacentHTML('beforebegin','<button id="hold" class="costLine" data-op="wheel">'+stone+'<b data-wallet></b> 原石 <span data-count></span><i class="systemLight"></i> 工坊 <span data-machine>待启动</span></button>');tickUI();
+ html('#draw',drawBtn(1)+drawBtn(10));if(!$('#hold'))$('#options').insertAdjacentHTML('beforebegin','<button id="hold" class="costLine" data-op="wheel">'+stone+'<b data-wallet></b> 原石 <span data-count></span><i class="systemLight"></i> 山庄 <span data-machine>待启动</span></button>');tickUI();
  const total=E.groups.reduce((n,k)=>n+state.groups[k].n,0);
  html('#sum',`${saveError?'临时存档　':''}累计 <strong>${fmt(total)}</strong> 抽 <em>·</em> 折合 ${stone} <strong>${fmt(total*160)}</strong> 原石`);
 }
@@ -119,7 +119,7 @@ function apply(){
  if(save())tip('进度已保存');render();closeModal();
 }
 function reset(){
- show('清空模拟记录',`<p class="note">所选卡池的垫抽、保底、定轨进度、统计和历史将归零。自定义名字和照片会保留。</p>${row('清空范围',toggle('which',[[E.groupOf(state.tab),E.titles[E.groupOf(state.tab)]+'池'],['all','轮盘和祈愿']],E.groupOf(state.tab)))}<p class="hint">角色Ⅰ和Ⅱ共用记录。清空后无法撤销。</p>`,backButton('settings')+button('doReset','确认清空','primary red'));
+ show('清空模拟记录',`<p class="note">所选卡池的垫抽、保底、定轨进度、统计和历史将归零。自定义名字和照片会保留。</p>${row('清空范围',toggle('which',[[E.groupOf(state.tab),E.titles[E.groupOf(state.tab)]+'池'],['all','山庄和祈愿']],E.groupOf(state.tab)))}<p class="hint">角色Ⅰ和Ⅱ共用记录。清空后无法撤销。</p>`,backButton('settings')+button('doReset','确认清空','primary red'));
 }
 function doReset(){
  const chosen=$('#which').value;

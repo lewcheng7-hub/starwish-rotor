@@ -19,7 +19,7 @@
 #else
 #define SINGLETON L"Local\\AstralWish_Rotor_v2"
 #define PREP_ERROR L"无法在本地应用数据目录中准备文件。请检查可用空间和写入权限。"
-#define TITLE L"星愿手记  ·  轮盘篇 2.2    |    F11 全屏"
+#define TITLE L"星愿手记  ·  溪谷山庄 2.3    |    F11 全屏"
 #define CLASSNAME L"AstralWishRotorV2"
 #define HOST L"rotor.astralwish.example"
 #endif
@@ -314,8 +314,8 @@ static void openMill(void){
  if(!GetMonitorInfoW(MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST),&info))return;
  RECT work=info.rcWork;
  UINT dpi=GetDpiForWindow(window);
- int w=min(work.right-work.left,MulDiv(1130,dpi,96)),h=min(work.bottom-work.top,MulDiv(800,dpi,96));
- millWindow=CreateWindowExW(WS_EX_APPWINDOW,MILL_CLASS,L"星愿手记  ·  资源工坊",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+ int w=min(work.right-work.left,MulDiv(1200,dpi,96)),h=min(work.bottom-work.top,MulDiv(830,dpi,96));
+ millWindow=CreateWindowExW(WS_EX_APPWINDOW,MILL_CLASS,L"星愿手记  ·  溪谷山庄",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
    (work.left+work.right-w)/2,(work.top+work.bottom-h)/2,w,h,NULL,NULL,GetModuleHandleW(NULL),NULL);
  if(!millWindow){ICoreWebView2_PostWebMessageAsString(browser,L"unavailable");return;}
  ShowWindow(millWindow,SW_SHOW);UpdateWindow(millWindow);
